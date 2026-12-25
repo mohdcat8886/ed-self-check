@@ -55,6 +55,13 @@
     font-size:1rem; font-family:inherit; text-align:right;
   }
   .num-field input:focus{outline:none; border-color:var(--teal);}
+  .unit-toggle{display:flex; gap:6px; margin-bottom:8px;}
+  .unit-btn{
+    flex:1; padding:7px 10px; border:1.5px solid var(--border); border-radius:8px;
+    background:#fff; font-family:inherit; font-size:.82rem; font-weight:600; color:var(--gray); cursor:pointer;
+  }
+  .unit-btn.active{border-color:var(--teal); background:var(--teal-light); color:var(--navy);}
+  .ft-row{display:flex; gap:8px;}
   .bmi-preview{margin-top:14px; font-size:.92rem; color:var(--navy); font-weight:600;}
   .nav-row{display:flex; justify-content:space-between; margin-top:22px; gap:10px;}
   button{
@@ -291,11 +298,22 @@ function renderQuestion(){
   if(q.type === "numeric2"){
     const existing = answers[q.id] || {};
     const div = document.createElement('div');
+    const unit = existing.unit || 'cm';
     div.innerHTML = `
       <div class="num-row">
         <div class="num-field">
-          <label>އިސްކޮޅު (ސެންޓިމީޓަރު)</label>
-          <input type="number" id="heightInput" min="100" max="230" placeholder="މިސާލަކަށް: 170" value="${existing.height||''}">
+          <label>އިސްކޮޅު</label>
+          <div class="unit-toggle">
+            <button type="button" id="unitCm" class="unit-btn${unit==='cm'?' active':''}">ސެންޓިމީޓަރު</button>
+            <button type="button" id="unitFt" class="unit-btn${unit==='ft'?' active':''}">ފޫޓު</button>
+          </div>
+          <div id="heightCmWrap" style="${unit==='ft'?'display:none;':''}">
+            <input type="number" id="heightInput" min="100" max="230" placeholder="މިސާލަކަށް: 170" value="${existing.height||''}">
+          </div>
+          <div id="heightFtWrap" class="ft-row" style="${unit==='cm'?'display:none;':''}">
+            <input type="number" id="heightFt" min="3" max="7" placeholder="ފޫޓު" value="${existing.heightFt||''}">
+            <input type="number" id="heightIn" min="0" max="11" placeholder="އިންޗި" value="${existing.heightIn||''}">
+          </div>
         </div>
         <div class="num-field">
           <label>ބަރުދަން (ކިލޯގްރާމް)</label>
@@ -306,14 +324,38 @@ function renderQuestion(){
     `;
     optsWrap.appendChild(div);
     const hIn = document.getElementById('heightInput');
+    const ftIn = document.getElementById('heightFt');
+    const inIn = document.getElementById('heightIn');
     const wIn = document.getElementById('weightInput');
     const bmiPreview = document.getElementById('bmiPreview');
+    const cmWrap = document.getElementById('heightCmWrap');
+    const ftWrap = document.getElementById('heightFtWrap');
+    const unitCmBtn = document.getElementById('unitCm');
+    const unitFtBtn = document.getElementById('unitFt');
+    let activeUnit = unit;
+    function setUnit(u){
+      activeUnit = u;
+      unitCmBtn.classList.toggle('active', u==='cm');
+      unitFtBtn.classList.toggle('active', u==='ft');
+      cmWrap.style.display = u==='cm' ? '' : 'none';
+      ftWrap.style.display = u==='ft' ? '' : 'none';
+      updateBmi();
+    }
+    unitCmBtn.addEventListener('click', () => setUnit('cm'));
+    unitFtBtn.addEventListener('click', () => setUnit('ft'));
     function updateBmi(){
-      const h = parseFloat(hIn.value), w = parseFloat(wIn.value);
+      let h;
+      const ft = parseFloat(ftIn.value), inch = parseFloat(inIn.value) || 0;
+      if(activeUnit === 'ft'){
+        h = (ft>0) ? (ft*30.48) + (inch*2.54) : NaN;
+      } else {
+        h = parseFloat(hIn.value);
+      }
+      const w = parseFloat(wIn.value);
       if(h>0 && w>0){
         const val = w / Math.pow(h/100, 2);
         const cat = bmiCategory(val);
-        answers[q.id] = { height:h, weight:w, value: Math.round(val*10)/10, category: cat };
+        answers[q.id] = { height:Math.round(h*10)/10, weight:w, value: Math.round(val*10)/10, category: cat, unit: activeUnit, heightFt: ftIn.value, heightIn: inIn.value };
         bmiPreview.textContent = `ލަފާކުރެވޭ ބީ.އެމް.އައި (BMI): ${Math.round(val*10)/10} (${cat})`;
         nextBtn.disabled = false;
       } else {
@@ -322,6 +364,8 @@ function renderQuestion(){
       }
     }
     hIn.addEventListener('input', updateBmi);
+    ftIn.addEventListener('input', updateBmi);
+    inIn.addEventListener('input', updateBmi);
     wIn.addEventListener('input', updateBmi);
     if(existing.value) updateBmi();
     backBtn.style.visibility = current === 0 ? 'hidden' : 'visible';
