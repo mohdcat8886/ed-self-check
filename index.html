@@ -406,7 +406,7 @@ function showResults(){
   const iiefScore = ["iief1","iief2","iief3","iief4","iief5"].reduce((s,id)=> s + (answers[id].score||0), 0);
   let sevLabel, sevBadge;
   if(iiefScore >= 22){ sevLabel="ފާހަގަކުރެވޭ މިންވަރުގެ މައްސަލައެއް ނެތް"; sevBadge="none"; }
-  else if(iiefScore >= 17){ sevLabel="ކުޑަކޮށް ވާގިނެތުން / ކޮޅުނުވުން (މައިލްޑް އީ.ޑީ)"; sevBadge="mild"; }
+  else if(iiefScore >= 17){ sevLabel="ކޮޅުނުވުން (މައިލްޑް އީ.ޑީ)"; sevBadge="mild"; }
   else if(iiefScore >= 12){ sevLabel="ކުޑަކޮށް އަދި މެދުމިންވަރަކަށް ވާގިނެތުން / ކޮޅުނުވުން"; sevBadge="moderate"; }
   else if(iiefScore >= 8){ sevLabel="މެދުމިންވަރަކަށް ވާގިނެތުން / ކޮޅުނުވުން (މޮޑެރޭޓް އީ.ޑީ)"; sevBadge="moderate"; }
   else { sevLabel="ބޮޑުވަރުވެފައިވާ ވާގިނެތުން / ކޮޅުނުވުން (ސިވިއަރ އީ.ޑީ)"; sevBadge="severe"; }
