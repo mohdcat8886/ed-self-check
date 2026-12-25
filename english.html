@@ -715,7 +715,21 @@ function showResults(){
   document.getElementById('printBtn').addEventListener('click', () => window.print());
 }
 
-renderQuestion();
+(function(){
+  const params = new URLSearchParams(window.location.search);
+  if(params.get('results') === '1'){
+    try{
+      const saved = localStorage.getItem('edSelfCheckHandoff');
+      if(saved){
+        answers = JSON.parse(saved);
+        localStorage.removeItem('edSelfCheckHandoff');
+        showResults();
+        return;
+      }
+    }catch(e){}
+  }
+  renderQuestion();
+})();
 </script>
 </body>
 </html>
