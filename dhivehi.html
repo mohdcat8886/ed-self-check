@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="dv" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ފިރިހެނުންގެ ޖިންސީ ދުޅަހެޔޮކަން އަމިއްލައަށް ވަޒަންކުރުން</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-thaana@5.0.3/index.css">
+<style>
+  :root{
+    --navy:#1a2f4a; --navy-dark:#102036; --teal:#1f8a8c; --teal-light:#e6f4f4;
+    --amber:#c9872f; --amber-light:#fdf0e0; --red:#b5423a; --red-light:#fbe8e6;
+    --green:#2e8b57; --green-light:#e6f4ea; --gray:#5a6672; --bg:#f6f8fa;
+    --border:#dfe5ea; --card:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:'Noto Sans Thaana','Faruma',sans-serif;
+    background:var(--bg); color:#1f2a37; line-height:1.9;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:28px 18px 60px;}
+  header.top{
+    background:linear-gradient(135deg,var(--navy),var(--navy-dark)); color:#fff;
+    padding:28px 22px; border-radius:14px; margin-bottom:22px;
+  }
+  header.top h1{margin:0 0 8px; font-size:1.5rem;}
+  header.top p{margin:0; opacity:.9; font-size:.95rem;}
+  .disclaimer{
+    background:#fff7e8; border:1px solid #f0d8a8; color:#7a5a16;
+    padding:12px 14px; border-radius:10px; font-size:.9rem; margin-bottom:22px;
+  }
+  .card{
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:22px; margin-bottom:18px; box-shadow:0 1px 3px rgba(16,32,54,.04);
+  }
+  .progress-track{height:6px; background:#e4e9ee; border-radius:4px; overflow:hidden; margin-bottom:16px;}
+  .progress-fill{height:100%; background:var(--teal); transition:width .3s ease;}
+  .section-label{font-size:.78rem; color:var(--navy); font-weight:700; margin-bottom:2px;}
+  .step-label{font-size:.84rem; color:var(--gray); margin-bottom:14px;}
+  .q-text{font-size:1.1rem; font-weight:600; margin:0 0 4px; color:var(--navy);}
+  .q-sub{font-size:.9rem; color:var(--gray); margin:0 0 16px;}
+  .options{display:flex; flex-direction:column; gap:10px;}
+  .opt{
+    display:flex; align-items:center; gap:12px; border:1.5px solid var(--border);
+    border-radius:10px; padding:13px 14px; cursor:pointer; transition:.15s;
+    background:#fff; font-size:1rem;
+  }
+  .opt:hover{border-color:var(--teal); background:var(--teal-light);}
+  .opt.selected{border-color:var(--teal); background:var(--teal-light); font-weight:600;}
+  .opt input{accent-color:var(--teal); width:17px; height:17px; flex-shrink:0;}
+  .num-row{display:flex; gap:14px; flex-wrap:wrap;}
+  .num-field{flex:1; min-width:140px;}
+  .num-field label{display:block; font-size:.86rem; color:var(--gray); margin-bottom:6px; font-weight:600;}
+  .num-field input{
+    width:100%; padding:12px 13px; border:1.5px solid var(--border); border-radius:9px;
+    font-size:1rem; font-family:inherit; text-align:right;
+  }
+  .num-field input:focus{outline:none; border-color:var(--teal);}
+  .bmi-preview{margin-top:14px; font-size:.92rem; color:var(--navy); font-weight:600;}
+  .nav-row{display:flex; justify-content:space-between; margin-top:22px; gap:10px;}
+  button{
+    font-family:inherit; font-size:1rem; font-weight:600; border-radius:9px;
+    padding:12px 22px; cursor:pointer; border:none; transition:.15s;
+  }
+  button.primary{background:var(--teal); color:#fff;}
+  button.primary:hover{background:#176e70;}
+  button.primary:disabled{background:#b9c3cb; cursor:not-allowed;}
+  button.ghost{background:transparent; color:var(--gray); border:1.5px solid var(--border);}
+  button.ghost:hover{border-color:var(--gray);}
+  button.outline{background:#fff; color:var(--teal); border:1.5px solid var(--teal);}
+  button.outline:hover{background:var(--teal-light);}
+  .hidden{display:none !important;}
+
+  .result-header{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:10px;}
+  .badge{display:inline-block; padding:4px 12px; border-radius:999px; font-size:.84rem; font-weight:700;}
+  .badge.mild{background:var(--green-light); color:var(--green);}
+  .badge.moderate{background:var(--amber-light); color:var(--amber);}
+  .badge.severe{background:var(--red-light); color:var(--red);}
+  .badge.none{background:var(--teal-light); color:var(--teal);}
+  .quick-facts{display:flex; flex-wrap:wrap; gap:10px; margin:14px 0;}
+  .qf{background:#fafbfc; border:1px solid var(--border); border-radius:10px; padding:10px 14px; min-width:120px;}
+  .qf .qf-label{font-size:.76rem; color:var(--gray);}
+  .qf .qf-value{font-size:1.1rem; font-weight:700; color:var(--navy);}
+  .score-box{display:flex; align-items:baseline; gap:8px; background:var(--teal-light); border-radius:10px; padding:14px 16px; margin:14px 0;}
+  .alert-box{border-radius:10px; padding:14px 16px; margin-bottom:14px; font-size:.95rem;}
+  .alert-box.urgent{background:var(--red-light); border:1.5px solid #e3a9a4; color:#7a2a24;}
+  .alert-box.info{background:var(--teal-light); border:1.5px solid #b7dede; color:#124f50;}
+  .alert-box.warn{background:var(--amber-light); border:1.5px solid #e7c583; color:#6e4c10;}
+  .alert-box h3{margin:0 0 6px; font-size:1rem;}
+  .alert-box p{margin:0 0 6px;}
+  .alert-box p:last-child{margin-bottom:0;}
+  .path-list{list-style:none; margin:0; padding:0;}
+  .path-list li{display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--border);}
+  .path-list li:last-child{border-bottom:none;}
+  .path-num{flex-shrink:0; width:26px; height:26px; border-radius:50%; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; font-size:.8rem; font-weight:700;}
+  .path-title{font-weight:700; color:var(--navy); margin:0 0 2px; font-size:1rem;}
+  .path-desc{font-size:.92rem; color:var(--gray); margin:0;}
+  h2.section{font-size:1.12rem; color:var(--navy); margin:0 0 4px;}
+  .section-sub{font-size:.9rem; color:var(--gray); margin:0 0 14px;}
+  .inv-cat{font-size:.82rem; font-weight:700; color:var(--teal); margin:14px 0 8px;}
+  .inv-cat:first-child{margin-top:0;}
+  .inv-item{background:#fafbfc; border:1px solid var(--border); border-radius:8px; padding:10px 13px; font-size:.92rem; margin-bottom:8px;}
+  .inv-item .inv-name{font-weight:600; color:var(--navy); display:block; margin-bottom:2px;}
+  .inv-item .inv-why{color:var(--gray); font-size:.86rem;}
+  .flags-wrap{display:flex; flex-direction:column; gap:10px; margin-top:4px;}
+  .flag-card{background:#fafbfc; border:1px solid var(--border); border-right:4px solid var(--teal); border-left:none; border-radius:8px; padding:11px 14px;}
+  .flag-card .flag-title{font-weight:700; color:var(--navy); font-size:.96rem; margin:0 0 3px;}
+  .flag-card .flag-desc{font-size:.88rem; color:var(--gray); margin:0;}
+  .risk-box{border-radius:10px; padding:16px; margin:10px 0; border:1.5px solid;}
+  .risk-box.low{background:var(--green-light); border-color:#bfe0cc;}
+  .risk-box.intermediate{background:var(--amber-light); border-color:#e7c583;}
+  .risk-box.high{background:var(--red-light); border-color:#e3a9a4;}
+  .risk-box h3{margin:0 0 6px; font-size:1rem;}
+  .risk-box p{margin:0; font-size:.92rem;}
+  .ladder{list-style:none; margin:0; padding:0; counter-reset:step;}
+  .ladder li{counter-increment:step; position:relative; padding:10px 0 10px 0; padding-right:34px; border-bottom:1px solid var(--border); font-size:.92rem;}
+  .ladder li:last-child{border-bottom:none;}
+  .ladder li::before{content:counter(step); position:absolute; right:0; top:10px; width:22px; height:22px; border-radius:50%; background:var(--teal); color:#fff; font-size:.72rem; font-weight:700; display:flex; align-items:center; justify-content:center;}
+  .ladder strong{color:var(--navy);}
+  .twocol{display:grid; grid-template-columns:1fr; gap:14px;}
+  @media(min-width:620px){ .twocol{grid-template-columns:1fr 1fr;} }
+  .ok-list, .no-list{list-style:none; margin:0; padding:0; font-size:.92rem;}
+  .ok-list li, .no-list li{padding:7px 0 7px 0; padding-right:24px; position:relative;}
+  .ok-list li::before{content:"✓"; position:absolute; right:0; color:var(--green); font-weight:800;}
+  .no-list li::before{content:"✕"; position:absolute; right:0; color:var(--red); font-weight:800;}
+  .subcard-title{font-weight:700; font-size:.96rem; margin:0 0 8px;}
+  .subcard-title.ok{color:var(--green);}
+  .subcard-title.no{color:var(--red);}
+  .summary-box{
+    background:#f7f9fa; border:1px dashed var(--border); border-radius:10px; padding:14px;
+    font-size:.86rem; color:#334; white-space:pre-wrap; max-height:260px; overflow-y:auto; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-align:left; direction:ltr;
+  }
+  .btn-row{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;}
+  footer.foot{text-align:center; font-size:.82rem; color:var(--gray); margin-top:26px;}
+  .restart-row{text-align:center; margin-top:18px;}
+  .restart-row button{background:transparent; color:var(--teal); text-decoration:underline; border:none; padding:8px;}
+  @media(max-width:480px){ header.top{padding:22px 16px;} .card{padding:16px;} }
+  @media print{
+    button{display:none !important;}
+    body{background:#fff;}
+    .card{box-shadow:none; border:1px solid #ccc;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>ފިރިހެނުންގެ ޖިންސީ ދުޅަހެޔޮކަން އަމިއްލައަށް ވަޒަންކުރުން</h1>
+    <p>ތިޔަބޭފުޅާގެ އަލާމާތްތައް ދެނެގަތުމަށާއި، އެންމެ ފުރަތަމަ ދައްކަންވީ ކޮން ޑޮކްޓަރަކަށްކަން އެނގުމަށާއި، ހަދަންޖެހޭ ޓެސްޓުތަކާއި، އަދި ޑޮކްޓަރަށް ދެއްކުމުގެ ކުރިން އަމިއްލައަށް ރައްކާތެރިކަމާއެކު އެޅިދާނެ ފިޔަވަޅުތައް ދެނެގަތުމަށް އެހީތެރިވެދޭނެ ސިއްރު ހިފެހެއްޓޭ، ތަފްސީލީ ސުވާލު ކަރުދާހެއް (ގާތްގަނޑަކަށް 6 އިން 8 މިނެޓު).</p>
+    <p style="margin-top:10px;"><a href="index.html" style="color:#fff; text-decoration:underline;">View in English</a></p>
+  </header>
+
+  <div class="disclaimer">
+    ⚠️ މިއީ އެއްވެސް ބައްޔެއް ދެނެގަނެ ޑައިގްނޯސްކުރާ ވަސީލަތެއް ނޫނެވެ. މީގައި ތިޔަބޭފުޅާގެ ޖަވާބުތައް އިންތިޒާމުކުރެވެނީ ސައިންޓިފިކަލީ ބަލައިގަނެވިފައިވާ އަލާމާތްތަކުގެ ސްކޯ (IIEF-5 / SHIM) އާއި، ޑިޕްރެޝަން ސްކްރީނިންގ (PHQ-2)، އަދި މައިގަނޑު ނުރައްކާ ދެނެގަންނަ މިންގަނޑުތަކުގެ އަލީގައެވެ. މިއީ ޑޮކްޓަރަކާ ވާހަކަދައްކާއިރު ފަސޭހަވެގެންދާނެ ގޮތަށެވެ. މިއީ ކްލިނިކަލް އެސެސްމަންޓެއް ނުވަތަ ކުއްލި ފަރުވާގެ ބަދަލުގައި ބޭނުންކުރެވޭނެ އެއްޗެއް ނޫނެވެ.
+  </div>
+
+  <div id="quizCard" class="card">
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:3%"></div></div>
+    <div class="section-label" id="sectionLabel"></div>
+    <div class="step-label" id="stepLabel"></div>
+    <p class="q-text" id="qText"></p>
+    <p class="q-sub" id="qSub"></p>
+    <div class="options" id="optsWrap"></div>
+    <div class="nav-row">
+      <button class="ghost" id="backBtn">ފަހަތަށް</button>
+      <button class="primary" id="nextBtn" disabled>ކުރިއަށް</button>
+    </div>
+  </div>
+
+  <div id="resultCard" class="hidden"></div>
+
+  <footer class="foot">ކްލިނިކަލް ނުވަތަ ތަޢުލީމީ ބޭނުމަށް. އެކުލަވާލެވިފައިވަނީ IIEF-5 (SHIM)، PHQ-2 ސްކްރީނިންގ، އަދި އީ.ޑީ ދެނެގަތުމުގެ މިންގަނޑުތަކުގެ (AUA / EAU / ޕްރިންސްޓަން ކޮންސެންސަސް-ސްޓައިލްގެ ހިތުގެ ބަލިތަކުގެ ނުރައްކާ ދެނެގަތުމުގެ އުޞޫލުތައް) މައްޗަށެވެ.</footer>
+</div>
+
+<script>
+const SECTIONS = [
+  "މައިގަނޑު އަލާމާތްތަކުގެ ސްކޯރ",
+  "އަލާމާތްތައް ފެންނަ ގޮތާއި އޭގެ ތާރީޚު",
+  "ހިތާއި ލޭހޮޅިތައް، މެޓަބޮލިޒަމް އަދި ދިރިއުޅުމުގެ ވައްޓަފާޅި",
+  "ހޯރމޯންއާ ގުޅުންހުރި އަލާމާތްތައް",
+  "ބޭސް، ބަނގުރާ އަދި މަސްތުވާތަކެތި",
+  "ހަށިގަނޑުގެ އޮނިގަނޑާއި ނާރުތަކުގެ ނިޒާމުގެ ތާރީޚު",
+  "މޫޑާއި ގުޅުންތައް"
+];
+
+const questions = [
+  { id:"iief1", section:0, text:"ފާއިތުވި 6 މަސްދުވަހުގެ ތެރޭގައި، ޖިންސީ ގުނަވަން ވާންކޮށް، އަދި އެގޮތުގައި ދެމެހެއްޓިދާނެ ކަމުގެ އިތުބާރު އަމިއްލަ ނަފްސަށް އޮތީ ކިހާވަރަކަށް ކަމަށް ބުނެވިދާނެ ހެއްޔެވެ؟",
+    opts:["ވަރަށް ދަށް","ދަށް","މެދުމިންވަރެއްގެ","މަތި","ވަރަށް މަތި"], scores:[1,2,3,4,5] },
+  { id:"iief2", section:0, text:"ޖިންސީ އެދުންވެރިކަމާ އެކު ގުނަވަން ވާންވި ވަގުތުތަކުގައި، ޖިންސީ ގުޅުން ހިންގޭ ވަރަށް އެ ގުނަވަން ހަރުވެފައި ހުންނަނީ ކިހާ ވަރަކަށް (ކިތައް ފަހަރު) ހެއްޔެވެ؟",
+    opts:["ޖިންސީ އެއްވެސް ޙަރަކާތެއް ނެތް","ދުވަހަކުވެސް ނުވޭ ނުވަތަ ވަރަށް ނުވޭ","މަދު ފަހަރަކު","ބައެއް ފަހަރު (ގާތްގަނޑަކަށް ދެބައިކުޅަ އެއްބައި ފަހަރު)","ގިނަ ފަހަރު","އަބަދުހެން"], scores:[1,1,2,3,4,5] },
+  { id:"iief3", section:0, text:"ޖިންސީ ގުޅުން ހިންގުމުގެ ތެރޭގައި، ބައިވެރިޔާގެ ގަޔަށް އެޅުމަށްފަހު (އެތެރެކުރުމަށްފަހު)، ގުނަވަން ވާންވެފައި ހުރިގޮތަށް ބެހެއްޓެނީ ކިހާ މިންވަރަކަށް ހެއްޔެވެ؟",
+    opts:["ޖިންސީ ގުޅުން ހިންގަން މަސައްކަތެއް ނުކުރަން","ދުވަހަކުވެސް ނުވޭ ނުވަތަ ވަރަށް ނުވޭ","މަދު ފަހަރަކު","ބައެއް ފަހަރު (ގާތްގަނޑަކަށް ދެބައިކުޅަ އެއްބައި ފަހަރު)","ގިނަ ފަހަރު","އަބަދުހެން"], scores:[1,1,2,3,4,5] },
+  { id:"iief4", section:0, text:"ޖިންސީ ގުޅުން ހިންގުމުގެ ތެރޭގައި، ކަން ނިމެންދެން ގުނަވަން ވާންވެފައި ބެހެއްޓުމަށް ކިހާ ދަތިވޭ ހެއްޔެވެ؟",
+    opts:["ޖިންސީ ގުޅުން ހިންގަން މަސައްކަތެއް ނުކުރަން","އިންތިހާއަށް އުނދަގޫ","ވަރަށް އުނދަގޫ","އުނދަގޫ","ކުޑަކޮށް އުނދަގޫ","އުނދަގުލެއް ނޫން"], scores:[1,1,2,3,4,5] },
+  { id:"iief5", section:0, text:"ޖިންސީ ގުޅުން ހިންގަން މަސައްކަތްކުރި ފަހަރުތަކުގައި، އެކަމުން ހިތްހަމަޖެހުން ލިބުނީ ކިހާ ވަރަކަށް ހެއްޔެވެ؟",
+    opts:["ޖިންސީ ގުޅުން ހިންގަން މަސައްކަތެއް ނުކުރަން","ދުވަހަކުވެސް ނުވޭ ނުވަތަ ވަރަށް ނުވޭ","މަދު ފަހަރަކު","ބައެއް ފަހަރު (ގާތްގަނޑަކަށް ދެބައިކުޅަ އެއްބައި ފަހަރު)","ގިނަ ފަހަރު","އަބަދުހެން"], scores:[1,1,2,3,4,5] },
+
+  { id:"duration", section:1, text:"މި ދަތިކަން ތަޙައްމަލުކުރާތާ ކިހާ ދުވަހެއް ވެއްޖެ ހެއްޔެވެ؟",
+    opts:["3 މަސްދުވަހަށް ވުރެ މަދު","3 މަހާއި 6 މަހާ ދެމެދު","6 މަހާއި 12 މަހާ ދެމެދު","އެއް އަހަރަށް ވުރެ ގިނަ ދުވަސް"] },
+  { id:"onset", section:1, text:"މި ދަތިކަން ފެށުނީ ކިހިނެއް ހެއްޔެވެ؟", sub:"މިއީ މި މައްސަލަ ދިމާވަނީ ނަފްސާނީ ސަބަބަކުންތޯ ނުވަތަ ޖިސްމާނީ ސަބަބަކުންތޯ ދެނެގަތުމަށް އެހީވެދޭ ކަމެކެވެ.",
+    opts:["މަޑުމަޑުން، މަސްތަކެއް ނުވަތަ އަހަރުތަކެއްގެ ތެރޭގައި","ކުއްލިއަކަށް، ދުވަސްތަކެއް ނުވަތަ ހަފުތާތަކެއްގެ ތެރޭގައި","ޔަޤީނެއް ނޫން"] },
+  { id:"morning", section:1, text:"ހޭލެވޭ ވަގުތު ނުވަތަ ރޭގަނޑުގެ ވަގުތުތަކުގައި އަދިވެސް ގުނަވަން ރަނގަޅަށް ވާންވޭ ހެއްޔެވެ؟",
+    opts:["އާނ، ޤަވާޢިދުން","ދޭތެރެދޭތެރެއިން","ވަރަށް ނާދިރުކޮށް ނުވަތަ ދުވަހަކުވެސް ނޫން","ޔަޤީނެއް ނޫން ނުވަތަ ފާހަގައެއް ނުކުރެވޭ"] },
+  { id:"situational", section:1, text:"މި ދަތިކަން ދިމާވަނީ ހުރިހާ ޙާލަތެއްގައި ހެއްޔެވެ، ނުވަތަ ހަމައެކަނި ބައެއް ޙާލަތްތަކުގައި ހެއްޔެވެ؟",
+    sub:"މިސާލަކަށް: ބައިވެރިޔާއާ އެކު، އެކަނި ހުންނައިރު، ނިދިން ހޭލެވޭއިރު.",
+    opts:["ހުރިހާ ޙާލަތެއްގައިވެސް ދިމާވޭ","ހަމައެކަނި ބައިވެރިޔާއާއެކު، ނުވަތަ ވަކި ޙާލަތްތަކެއްގައި އެކަނި","ބަދަލުވޭ، ޔަޤީނެއް ނޫން"] },
+  { id:"curvature", section:1, text:"ގުނަވަން ވާންވާ ވަގުތު ގުނަވަނުގައި އެއްވެސް ކަހަލަ ގުދުކަމެއް، ލެނބުމެއް، ތަދެއް، ނުވަތަ ހަރު ގޮށެއް އިހުސާސް ކުރެވޭ ހެއްޔެވެ؟",
+    sub:"ޕެއިރޯނީޒް ބަލި (Peyronie's disease) ހުރިތޯ ބެލުމަށް ކުރެވޭ ސްކްރީނިންގއެއް.",
+    opts:["މީގެން އެއްވެސް ކަމެއް ނޫން","ކުޑަކޮށް ގުދުވުން ނުވަތަ ކޮންމެވެސް ވަރަކަށް އުނދަގޫވުން","ބޮޑަށް ގުދުވުން، ތަދުވުން، ނުވަތަ އަތަށް އެނގޭވަރުގެ ގޮށްގަނޑެއް އިނުން"] },
+  { id:"otherSexual", section:1, text:"ގުނަވަން ވާންވުމުގައި ނުވަތަ އެގޮތުގައި ދެމެހެއްޓުމުގައި ދިމާވާ ދަތިކަން ފިޔަވައި، ޖިންސީ އެހެން އެއްވެސް މައްސަލައެއް އުޅޭ ހެއްޔެވެ؟",
+    opts:["އެހެން އެއްވެސް އުނދަގުލެއް ނެތް","މާ އަވަހަށް މަނިބޭރުވުން","ވަރަށް ގިނައިރުވުން، ނުވަތަ އެންމެ މައްޗަށް ދެވޭގޮތް ނުވުން (އޯގަޒަމްއަށް ނުދެވުން)","ޖިންސީ އެދުންވެރިކަން ކުޑަވުން"] },
+  { id:"priorTx", section:1, text:"މިކަމަށް މިހާތަނަށް އެއްވެސް ފަރުވާއެއް ހޯދަން މަސައްކަތް ކުރިން ހެއްޔެވެ؟",
+    opts:["ނޫން، އަދި ނުކުރަން","އާނ، ގުޅައެއް (ސިލްޑެނަފިލް، ޓަޑަލަފިލް، ނުވަތަ ވަރޑެނަފިލް) — އެދެވޭ އަސަރެއް ނުކުރޭ","އާނ، ގުޅައެއް — ކޮންމެވެސް ވަރެއްގެ އަސަރެއް ކުރޭ","އާނ، އެހެން ކަމެއް (އިންޖެކްޝަން، ވެކިއުމް ޑިވައިސް، ސާޖަރީ)"] },
+
+  { id:"cvRisk", section:2, text:"ތިރީގައިވާ ކަންކަމުގެ ތެރެއިން އެއްވެސް ކަމެއް ތަޙައްމަލު ކުރަންޖެހިފައިވޭ ހެއްޔެވެ؟", sub:"އެންމެ ބޮޑަށް ގުޅޭ، ނުވަތަ އެންމެ ސީރިއަސް ކަމެއް ޚިޔާރުކުރައްވާށެވެ.",
+    opts:["މީގެތެރެއިން އެއްވެސް ކަމެއް ނޫން","ހަކުރުބަލި، ލޭމައްޗަށްދިއުން، ކޮލެސްޓްރޯލް މަތިވުން - މީގެތެރެއިން އެއް ކަންތައް","މީގެތެރެއިން ދެ ކަންތައް ނުވަތަ އެއަށްވުރެ ގިނަ ކަންތައް","ފާހަގަކުރެވިފައިވާ ހިތުގެ ބައްޔެއް (މިސާލަކަށް: ކުރިން ހާޓްއެޓޭކެއް ޖެހިފައިވުން، އެންޖައިނާ، ސްޓެންޓް ލައްވާފައިވުން)"] },
+  { id:"chestPain", section:2, text:"ހެލިފެލިވެ އުޅުމުގައި ނުވަތަ ޖިންސީ ގުޅުން ހިންގުމުގެ ތެރޭގައި މޭގައި ރިއްސުން، ނޭވާ ކުރުވުން ނުވަތަ ބޯއެނބުރުން ފަދަ ކަމެއް ދިމާވޭ ހެއްޔެވެ؟",
+    sub:"މިއީ ރައްކާތެރިކަމަށްޓަކައި ވަރަށް މުހިންމު ސުވާލެކެވެ.",
+    opts:["ނޫން","އާނ، ކުޑަކޮށް ނުވަތަ މަދުމަދުން","އާނ، ފާހަގަކުރެވޭ މިންވަރަކަށް ނުވަތަ ކަންބޮޑުވާ މިންވަރަކަށް"] },
+  { id:"smoking", section:2, text:"ދުންފަތުގެ އިސްތިއުމާލުކުރުމުގެ އާދަ އެންމެ ބޮޑަށް ސިފަކޮށްދެނީ ކޮން ބަޔާނަކުން ހެއްޔެވެ؟", sub:"މީގެ ތެރޭގައި ސިގިރޭޓު، ސުއްޓާ، ނުވަތަ ދުންފަތް އެކުލެވޭ އެހެނިހެން ތަކެތި (ދަފަރާ ފަދަ ތަކެތި) ބޭނުންކުރުން ހިމެނެއެވެ.",
+    opts:["ދުވަހަކުވެސް ދުންފަތުގެ އިސްތިއުމާލެއް ނުކުރަން","ކުރިން ބޭނުންކުރި — މިހާރު ހުއްޓާލައިފި","މިހާރުވެސް ބޭނުންކުރޭ — މަދުން (އަދަބީގޮތުން، ދުވާލަކު 10 އަށްވުރެ މަދުން)","މިހާރުވެސް ބޭނުންކުރޭ — އާދަވެގެން (ދުވާލަކު 10 ނުވަތަ އެއަށްވުރެ ގިނައިން)"] },
+  { id:"bmi", section:2, type:"numeric2", text:"އިސްކޮޅާއި ބަރުދަނަކީ ކޮބައި ހެއްޔެވެ؟", sub:"މިއީ ހަމައެކަނި ބޮޑީ މާސް އިންޑެކްސް (ބީ.އެމް.އައި) އަންދާޒާކުރުމަށް ބޭނުންކުރެވޭ މަޢުލޫމާތެކެވެ — އެއްވެސް ތަނެއްގައި ރައްކާކޮށް ނުވަތަ އެހެން ފަރާތަކަށް ނުފޮނުވޭނެއެވެ." },
+  { id:"activity", section:2, text:"އާންމުކޮށް ޖިސްމާނީ ކަސްރަތު ކުރެވެނީ ކިހާ މިންވަރަކަށް ހެއްޔެވެ؟",
+    opts:["އާދަވެގެން (ހަފްތާއަކު 3 ފަހަރު ނުވަތަ އެއަށްވުރެ ގިނައިން)","މަދުމަދުން (ހަފްތާއަކު 1 ނުވަތަ 2 ފަހަރު)","ވަރަށް މަދުން ނުވަތަ ދުވަހަކުވެސް ނޫން"] },
+  { id:"osa", section:2, text:"ނިދުމާ ގުޅޭގޮތުން މިއިން އެއްވެސް ކަމެއް ފާހަގަކުރެވޭ ހެއްޔެވެ؟", sub:"ބާރަށް ގުގުރިދެމުން، ދުވާލުގަޑީގައި މާބޮޑަށް ނިދިއައުން، ނުވަތަ ނިދީގައި ނޭވާ ހުއްޓޭކަން އެހެން މީހަކަށް ފާހަގަކުރެވުން.",
+    opts:["މީގެތެރެއިން އެއްވެސް ކަމެއް ނޫން","މީގެތެރެއިން އެއް ކަންތައް","މީގެތެރެއިން ދެ ކަންތައް ނުވަތަ އެއަށްވުރެ ގިނަ ކަންތައް"] },
+
+  { id:"hormonal", section:3, text:"ޖިންސީ އެދުންވެރިކަން ކުޑަވުން، އުރަމަތީގައި ރިއްސުން ނުވަތަ އުރަމަތި ބޮޑުވުން، ހަށިގަނޑުގެ ނުވަތަ މޫނުމަތީގެ އިސްތަށި މަދުވުން، ވަރުބަލިކަން އިހުސާސްވުން، ނުވަތަ އޮށް ކުޑަވުން ފަދަ ކަމެއް ފާހަގަކުރެވޭ ހެއްޔެވެ؟",
+    sub:"މިއީ ހޯރމޯން (ޓެސްޓޮސްޓެރޯން) ގެ މައްސަލައަކަށް އިޝާރާތްކުރާ ކަންކަމަށް ވެދާނެއެވެ.",
+    opts:["ނޫން، މީގެތެރެއިން އެއްވެސް ކަމެއް ނޫން","އެއް ކަންތައް ނުވަތަ ދެ ކަންތައް، ކުޑަކޮށް","މީގެތެރެއިން ގިނަ ކަންތައްތަކެއް، ފާހަގަކުރެވޭ މިންވަރަކަށް"] },
+
+  { id:"meds", section:4, text:"މިއިން އެއްވެސް އެއްޗެއް ގަވާއިދުން ބޭނުންކުރަމުންދަން ހެއްޔެވެ؟",
+    opts:["ގަވާއިދުން ބޭނުންކުރާ ބޭހެއް ނެތް","ލޭގެ ޕްރެޝަރު ކޮންޓްރޯލްކުރާ ބޭސް","ޑިޕްރެޝަން ނުވަތަ ހާސްކަމަށް ބޭނުންކުރާ ބޭސް","ޕްރޮސްޓޭޓްގެ ބޭސް (މިސާލަކަށް: ޓެމްސުލޮސިން، ފިނާސްޓެރައިޑް)","މަތީގައިވާ ކަންކަމުގެ ތެރެއިން އެކަކަށްވުރެ ގިނަ ކަންތައް"] },
+  { id:"nitrate", section:4, text:"މޭގައި ރިއްސާތީ ނުވަތަ އެންޖައިނާ (angina) އަށް ނައިޓްރޭޓް އެކުލެވޭ އެއްވެސް ބޭހެއް މިހާރު ބޭނުންކުރަން ހެއްޔެވެ؟",
+    sub:"މިސާލަކަށް: ޖީ.ޓީ.އެން (GTN) ސްޕްރޭ ނުވަތަ ގުޅަބޭސް، އައިސޮސޯބައިޑް މޮނޮނައިޓްރޭޓް ނުވަތަ ޑައިނައިޓްރޭޓް. މިއީ ތިބާގެ ރައްކާތެރިކަމަށްޓަކައި ވަރަށް މުހިންމު ސުވާލެކެވެ.",
+    opts:["ނޫން","އާނ","ޔަގީނެއް ނޫން"] },
+  { id:"alcohol", section:4, text:"ބަނގުރާ ބޭނުންކުރުމުގެ އާދަ ސިފަކުރާނީ ކިހިނެއް ހެއްޔެވެ؟",
+    opts:["ވަރަށް މަދުން ނުވަތަ ދުވަހަކުވެސް ނޫން","މަދުމަދުން (އިޖުތިމާއީ ގޮތުން)","އާދަވެގެން، މެދުމިންވަރަކަށް","އާދަވެގެން، ގިނަ މިންވަރަކަށް"] },
+  { id:"drugs", section:4, text:"މަސްތުވާ އެއްވެސް ބާވަތެއް ބޭނުންކުރަން ހެއްޔެވެ؟",
+    opts:["ނޫން","މަދުމަދުން","އާދަވެގެން"] },
+  { id:"selfMedHx", section:4, text:"ޑޮކްޓަރެއްގެ ބޭސްސިޓީއަކާ ނުލައި ޖިންސީ ބަލިކަށިކަމަށް ފަރުވާކުރާ ބޭސް (ED medication) ބޭނުންކޮށްފައި، ނުވަތަ ގަންނަން ވިސްނާފައިވޭ ހެއްޔެވެ؟",
+    sub:"މިސާލަކަށް، ބެލުމެއްނެތި ބޭސްފިހާރައަކުން، އޮންލައިންކޮށް، ނުވަތަ ރަޙްމަތްތެރިއެއް ނުވަތަ ޢާއިލާގެ މީހެއްގެ އަތުން.",
+    opts:["ނޫން، އެކަމާ ނުވިސްނަން","އެކަމާ ވިސްނިން، އެކަމަކު ނުގަންނަން","އާނ، ޑޮކްޓަރުގެ ސިޓީއަކާ ނުލައި ޖިންސީ ބާރުގަދަކުރާ ބޭސް ބޭނުންކުރިން"] },
+
+  { id:"pelvicNeuro", section:5, text:"އުނަގަނޑުގެ (ޕެލްވިކް) ނުވަތަ ޕްރޮސްޓޭޓްގެ އެއްވެސް އޮޕަރޭޝަނެއް ކޮށްފައިވޭތޯ، ރޭޑިއޭޝަން ފަރުވާއެއް ދީފައިވޭތޯ، އުނަގަނޑަށް ނުވަތަ މައިބަދައަށް ބޮޑު އަނިޔާއެއް ވެފައިވޭތޯ، ނުވަތަ ނާރުތަކުގެ ނިޒާމުގެ އެއްވެސް ބައްޔެއް ހުރިތޯ؟",
+    sub:"މިސާލަކަށް: ހަކުރުބަލީގެ ސަބަބުން ނާރުތަކަށް ގެއްލުންވުން، ސްޓްރޯކް، ޕާކިންސަންސް ބަލި، ނުވަތަ ސްޕައިނަލް ކޯޑަށް (މައިބަދައިގެ ނާރަށް) އަނިޔާވުން.",
+    opts:["ނޫން","އާނ، އުނަގަނޑުގެ ސަރަހައްދަށް ނުވަތަ ޕްރޮސްޓޭޓަށް ސާޖަރީއެއް ނުވަތަ ރޭޑިއޭޝަން ދީފައިވޭ","އާނ، ނާރުގެ ނުވަތަ ސިކުނޑީގެ ބައްޔެއް","އާނ، އުނަގަނޑަށް ނުވަތަ މައިބަދައަށް ބޮޑު އަނިޔާއެއް ލިބިފައިވޭ"] },
+
+  { id:"phq2a", section:6, text:"ވޭތުވެދިޔަ 2 ހަފްތާގެ ތެރޭގައި، ކަންކަން ކުރުމަށް ޝައުޤުވެރިކަން ކުޑަވުން ނުވަތަ ކަންކަމުން އުފާވެރިކަން ނުލިބުމުގެ އިހުސާސް ވެފައިވަނީ ކިހާ ވަރަކަށް ހެއްޔެވެ؟",
+    opts:["އެއްގޮތަކަށްވެސް ނޫން","ބައެއް ދުވަސްދުވަހު","ދެބައިކުޅަ އެއްބަޔަށްވުރެ ގިނަ ދުވަހު","ގާތްގަނޑަކަށް ކޮންމެ ދުވަހަކު"], scores:[0,1,2,3] },
+  { id:"phq2b", section:6, text:"ވޭތުވެދިޔަ 2 ހަފްތާގެ ތެރޭގައި، މާޔޫސްވުން، ޑިޕްރެސްވުން، ނުވަތަ އުންމީދު ކެނޑިފައިވާ ކަމުގެ އިހުސާސް ތިބާއަށް ކުރެވުނީ ކިހާ ވަރަކަށް؟",
+    opts:["އެއްގޮތަކަށްވެސް ނޫން","ބައެއް ދުވަސްދުވަހު","ދެބައިކުޅަ އެއްބަޔަށްވުރެ ގިނަ ދުވަހު","ގާތްގަނޑަކަށް ކޮންމެ ދުވަހަކު"], scores:[0,1,2,3] },
+  { id:"relationship", section:6, text:"ބައިވެރިޔަކު ހުރިނަމަ، މިހާރު ތިޔަ ދެމީހުންގެ ގުޅުން އޮތް ގޮތް ސިފަކޮށްދޭނީ ކިހިނެއް؟",
+    opts:["މިވަގުތު އެއްވެސް ލޯބީގެ ގުޅުމެއް ނެތް","ރަނގަޅަށް ދަނީ","ކޮންމެވެސް ވަރެއްގެ ނުތަނަވަސްކަމެއް ނުވަތަ އުނދަގޫތަކެއް އެބައުޅޭ","ވަރަށް ބޮޑަށް ގުޅުން ގޯސްވެފައިވޭ"] }
+];
+
+let current = 0;
+let answers = {};
+
+const qText = document.getElementById('qText');
+const qSub = document.getElementById('qSub');
+const optsWrap = document.getElementById('optsWrap');
+const stepLabel = document.getElementById('stepLabel');
+const sectionLabel = document.getElementById('sectionLabel');
+const progressFill = document.getElementById('progressFill');
+const backBtn = document.getElementById('backBtn');
+const nextBtn = document.getElementById('nextBtn');
+const quizCard = document.getElementById('quizCard');
+const resultCard = document.getElementById('resultCard');
+
+function bmiCategory(v){
+  if(v < 18.5) return "ބަރުދަން ލުއި / ހުންނަންވާ ވަރަށްވުރެ ހިކި";
+  if(v < 25) return "އާދައިގެ މިންވަރު";
+  if(v < 30) return "ބަރުދަން އިތުރު";
+  return "އާދަޔާޚިލާފަށް ފަލަ (އޮބީސް)";
+}
+
+function renderQuestion(){
+  const q = questions[current];
+  const sectionIdx = q.section;
+  const sectionTotal = SECTIONS.length;
+  stepLabel.textContent = `ސުވާލު ${current+1} ގެ ${questions.length}`;
+  sectionLabel.textContent = `ބައި ${sectionIdx+1} ގެ ${sectionTotal} — ${SECTIONS[sectionIdx]}`;
+  progressFill.style.width = `${Math.round(((current+1)/questions.length)*100)}%`;
+  qText.textContent = q.text;
+  qSub.textContent = q.sub || "";
+  optsWrap.innerHTML = "";
+
+  if(q.type === "numeric2"){
+    const existing = answers[q.id] || {};
+    const div = document.createElement('div');
+    div.innerHTML = `
+      <div class="num-row">
+        <div class="num-field">
+          <label>އިސްކޮޅު (ސެންޓިމީޓަރު)</label>
+          <input type="number" id="heightInput" min="100" max="230" placeholder="މިސާލަކަށް: 170" value="${existing.height||''}">
+        </div>
+        <div class="num-field">
+          <label>ބަރުދަން (ކިލޯގްރާމް)</label>
+          <input type="number" id="weightInput" min="30" max="250" placeholder="މިސާލަކަށް: 78" value="${existing.weight||''}">
+        </div>
+      </div>
+      <div class="bmi-preview" id="bmiPreview"></div>
+    `;
+    optsWrap.appendChild(div);
+    const hIn = document.getElementById('heightInput');
+    const wIn = document.getElementById('weightInput');
+    const bmiPreview = document.getElementById('bmiPreview');
+    function updateBmi(){
+      const h = parseFloat(hIn.value), w = parseFloat(wIn.value);
+      if(h>0 && w>0){
+        const val = w / Math.pow(h/100, 2);
+        const cat = bmiCategory(val);
+        answers[q.id] = { height:h, weight:w, value: Math.round(val*10)/10, category: cat };
+        bmiPreview.textContent = `ލަފާކުރެވޭ ބީ.އެމް.އައި (BMI): ${Math.round(val*10)/10} (${cat})`;
+        nextBtn.disabled = false;
+      } else {
+        bmiPreview.textContent = "";
+        nextBtn.disabled = true;
+      }
+    }
+    hIn.addEventListener('input', updateBmi);
+    wIn.addEventListener('input', updateBmi);
+    if(existing.value) updateBmi();
+    backBtn.style.visibility = current === 0 ? 'hidden' : 'visible';
+    nextBtn.textContent = current === questions.length - 1 ? 'ނަތީޖާ ބައްލަވާ' : 'ކުރިއަށް';
+    nextBtn.disabled = !(answers[q.id] && answers[q.id].value);
+    return;
+  }
+
+  q.opts.forEach((opt, idx) => {
+    const div = document.createElement('label');
+    div.className = 'opt' + (answers[q.id] && answers[q.id].idx === idx ? ' selected' : '');
+    div.innerHTML = `<input type="radio" name="${q.id}" ${answers[q.id] && answers[q.id].idx===idx ? 'checked':''}/> <span>${opt}</span>`;
+    div.addEventListener('click', () => {
+      answers[q.id] = { idx, label: opt, score: q.scores ? q.scores[idx] : null };
+      renderQuestion();
+      nextBtn.disabled = false;
+    });
+    optsWrap.appendChild(div);
+  });
+  backBtn.style.visibility = current === 0 ? 'hidden' : 'visible';
+  nextBtn.textContent = current === questions.length - 1 ? 'ނަތީޖާ ބައްލަވާ' : 'ކުރިއަށް';
+  nextBtn.disabled = !answers[q.id];
+}
+
+backBtn.addEventListener('click', () => { if(current>0){ current--; renderQuestion(); } });
+nextBtn.addEventListener('click', () => {
+  if(current < questions.length - 1){ current++; renderQuestion(); }
+  else { showResults(); }
+});
+
+function esc(s){ return (s+"").replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+function showResults(){
+  quizCard.classList.add('hidden');
+  resultCard.classList.remove('hidden');
+
+  const iiefScore = ["iief1","iief2","iief3","iief4","iief5"].reduce((s,id)=> s + (answers[id].score||0), 0);
+  let sevLabel, sevBadge;
+  if(iiefScore >= 22){ sevLabel="ފާހަގަކުރެވޭ މިންވަރުގެ މައްސަލައެއް ނެތް"; sevBadge="none"; }
+  else if(iiefScore >= 17){ sevLabel="ކުޑަކޮށް ވާގިނެތުން / ކޮޅުނުވުން (މައިލްޑް އީ.ޑީ)"; sevBadge="mild"; }
+  else if(iiefScore >= 12){ sevLabel="ކުޑަކޮށް އަދި މެދުމިންވަރަކަށް ވާގިނެތުން / ކޮޅުނުވުން"; sevBadge="moderate"; }
+  else if(iiefScore >= 8){ sevLabel="މެދުމިންވަރަކަށް ވާގިނެތުން / ކޮޅުނުވުން (މޮޑެރޭޓް އީ.ޑީ)"; sevBadge="moderate"; }
+  else { sevLabel="ބޮޑުވަރުވެފައިވާ ވާގިނެތުން / ކޮޅުނުވުން (ސިވިއަރ އީ.ޑީ)"; sevBadge="severe"; }
+
+  const phq2 = answers.phq2a.score + answers.phq2b.score;
+  const bmi = answers.bmi;
+  const cvRisk = answers.cvRisk.idx;
+  const chestPain = answers.chestPain.idx;
+  const smoking = answers.smoking.idx;
+  const activity = answers.activity.idx;
+  const osa = answers.osa.idx;
+  const hormonal = answers.hormonal.idx;
+  const meds = answers.meds.idx;
+  const nitrate = answers.nitrate.idx;
+  const alcohol = answers.alcohol.idx;
+  const drugs = answers.drugs.idx;
+  const selfMedHx = answers.selfMedHx.idx;
+  const pelvicNeuro = answers.pelvicNeuro.idx;
+  const curvature = answers.curvature.idx;
+  const otherSexual = answers.otherSexual.idx;
+  const priorTx = answers.priorTx.idx;
+  const relationship = answers.relationship.idx;
+  const sudden = answers.onset.idx === 1;
+  const morningPreserved = answers.morning.idx === 0;
+  const situational = answers.situational.idx === 1;
+
+  const nitrateDanger = nitrate === 1;
+  const chestPainUrgent = chestPain === 2 || (cvRisk === 3 && chestPain >= 1);
+  const likelyPsychogenic = sudden && morningPreserved && situational;
+  const likelyVasculoMetabolic = cvRisk >= 1 && !likelyPsychogenic;
+  const likelyHormonal = hormonal >= 1;
+  const likelyNeuroStructural = pelvicNeuro >= 1;
+  const likelyDrugRelated = meds >= 1 || alcohol >= 2 || drugs >= 1;
+  const moodFlag = phq2 >= 3 || relationship >= 2;
+  const osaFlag = osa >= 1;
+  const obesityFlag = bmi && bmi.value >= 30;
+  const curvatureFlag = curvature >= 1;
+  const otherSexualFlag = otherSexual >= 1;
+
+  let cardiacCategory, cardiacTitle, cardiacText;
+  if(nitrateDanger || chestPainUrgent){
+    cardiacCategory = "high";
+    cardiacTitle = "ނުރައްކާ ބޮޑު — އެއްވެސް އީ.ޑީ ފަރުވާއެއް ނުވަތަ ބުރަ ހަރަކާތެއް ކުރުމުގެ ކުރިން ޑޮކްޓަރަކަށް ދައްކަވާ";
+    cardiacText = "ތިޔަބޭފުޅާގެ ޖަވާބުތަކަށް ބަލާއިރު، ޑޮކްޓަރަކު އެސެސްމަންޓެއް ހަދަންދެން ޖިންސީ ގުޅުން ހިންގުމާއި އީ.ޑީ ބޭސް ބޭނުންކުރުމުގައި ބޮޑެތި ނުރައްކާތަކެއް އެކުލެވިގެންވެއެވެ. ވީ އެންމެ އަވަހަކަށް ޑޮކްޓަރަށް ދެއްކޭނެ އިންތިޒާމު ހަމަޖައްސަވާ — ވެވޭނަމަ މި ހަފްތާ ތެރޭގައެވެ. އަދި މޭގައި ރިއްސުމަކީ އަލަށް ވާ ކަމެއްނަމަ، އިތުރަށް ގޯސްވަމުންދާނަމަ، ނުވަތަ އަރާމުކުރަން އިންނައިރުވެސް ވާ ކަމެއްނަމަ، ވަގުތުން ދައްކަވާށެވެ.";
+  } else if(cvRisk >= 2 || (cvRisk>=1 && chestPain>=1) || (smoking>=2 && cvRisk>=1)){
+    cardiacCategory = "intermediate";
+    cardiacText = "ތިޔަބޭފުޅާގެ ޖަވާބުތަކުން ދައްކަނީ ހިތާއި ލޭހޮޅިތަކުގެ ބަލިތަކުގެ ނުރައްކާ މެދުމިންވަރަކަށް އޮތް ކަމަށެވެ. މިހާރުގެ ސިއްޙީ އިރުޝާދުތައް ބުނާގޮތުން، އީ.ޑީ ފަރުވާއެއް ފެށުމުގެ ކުރިން ނުވަތަ ފަރުވާއާއެކު، ހިތުގެ ރިސްކް އެސެސްމަންޓެއް ހެދުމަށް ލަފާދެއެވެ (ލޭގެ ޕްރެޝަރު، ކޮލެސްޓްރޯލް، ހަކުރު، އަދި ބޭނުންވާނަމަ އީ.ސީ.ޖީ ހިމެނޭ ގޮތަށް).";
+    cardiacTitle = "މެދުމިންވަރެއްގެ ނުރައްކާ — ލަސްނުކޮށް ހިތުގެ ދުޅަހެޔޮކަން ބަލާލުމަށް ޑޮކްޓަރަށް ދައްކަވާ";
+  } else {
+    cardiacCategory = "low";
+    cardiacTitle = "ކުޑަ ނުރައްކަލެއް — އާންމުކޮށް ޑޮކްޓަރަށް ދައްކާލުން އަދިވެސް ރަނގަޅު";
+    cardiacText = "ތިޔަބޭފުޅާގެ ޖަވާބުތަކުން ނުރައްކަލުގެ ބޮޑު އެއްވެސް އަލާމާތެއް ފެންނާކަށް ނެތެވެ. އެހެންނަމަވެސް، ވާގިނެތުމުގެ މައްސަލަ (އީ.ޑީ) އާއި ހިތުގެ ބަލިތަކަކީ އެއް ލޭހޮޅިތަކަކާއި އަދި އެއް ނުރައްކާތަކަކާ ގުޅިފައިވާ ކަންކަމެވެ — ހިތުގެ ބަލީގެ އެހެން އަލާމާތްތައް ފެނުމުގެ އެތައް އަހަރެއް ކުރިން އީ.ޑީ ފެނިދާނެއެވެ. އެހެންކަމުން، ހިތުގެ އާންމު ޗެކަޕްތަކުގެ ތެރެއިން މި ވާހަކަ ޑޮކްޓަރާ ހިއްސާކުރައްވާށެވެ.";
+  }
+
+  const flags = [];
+  if(likelyHormonal) flags.push({t:"ހޯރމޯން (ޓެސްޓޮސްޓެރޯން) އާ ގުޅުންހުރި ކަމަކަށް ވުމުގެ ފުރުސަތު އޮތުން", d:"ޖިންސީ އެދުންވެރިކަން ކުޑަވުން، ހަކަތަ ދަށްވުން، ނުވަތަ ފާހަގަކުރެވުނު ޖިސްމާނީ ބަދަލުތަކަކީ ޓެސްޓޮސްޓެރޯން ދަށްވުމުން ދިމާވެދާނެ ކަންކަމެވެ. އަދި ލޭގެ ޓެސްޓަކުން މިއީ ބަލައިލުން މުހިންމު ކަމެކެވެ."});
+  if(likelyVasculoMetabolic) flags.push({t:"ހިތާއި ލޭހޮޅިތަކުގެ އަދި މެޓަބޮލިކް ނުރައްކާތައް", d:"ހަކުރުބަލި، ލޭމައްޗަށްދިއުން، ކޮލެސްޓްރޯލް މަތިވުން، ނުވަތަ ހިތުގެ ބައްޔެއް ހުރުމަކީ ފިރިހެން ހަށިގަނޑަށް ލޭދައުރުވުމަށް އަސަރުކުރާ އަދި ވާގިނެތުމުގެ މައްސަލަ (އިރެކްޓައިލް ޑިސްފަންކްޝަން) ދިމާވާ އެންމެ އާންމު ޖިސްމާނީ ސަބަބުތަކެވެ."});
+  if(likelyNeuroStructural) flags.push({t:"ހަށިގަނޑުގެ އޮނިގަނޑަށް ނުވަތަ ނާރުތަކަށް ލިބިފައިވާ ގެއްލުންތަކުގެ ތާރީޚު", d:"ޅިނގު ނުވަތަ ޕްރޮސްޓޭޓްގެ އޮޕަރޭޝަނެއް ނުވަތަ ރޭޑިއޭޝަން، ބޮޑު އަނިޔާއެއް، ނުވަތަ ނާރުގެ ބައްޔެއްގެ ސަބަބުން ގުނަވަން ވަރުގަދަވުމުގައި ބައިވެރިވާ ނާރުތަކަށް ނުވަތަ ލޭހޮޅިތަކަށް ސީދާ އަސަރުކޮށްފާނެއެވެ."});
+  if(curvatureFlag) flags.push({t:"ޕެއިރޯނީސް ބަލި ކަމަށް ލަފާކުރެވުން، އެއީ ފިރިހެން ހަށިގަނޑު މާބޮޑަށް ގުދުވުން", d:"ގުނަވަން ވަރުގަދަވާ ވަގުތު އަލަށް ގުދުވުމެއް، ތަދެއް، ނުވަތަ ގޮށެއް އުފެދިފައިވާނަމަ، ޔޫރޮލޮޖިސްޓަކަށް (ކުޑަކަމުދާ ނިޒާމުގެ ޚާއްޞަ ޑޮކްޓަރަކަށް) ސީދާ ދައްކަންވާނެއެވެ — މިއީ ވާގިނެތުމުގެ މައްސަލަ މެދުވެރިކުރުވާ އަދި އެކަން އިތުރަށް ގޯސްކޮށްފާނެ ކަމެކެވެ."});
+  if(otherSexualFlag) flags.push({t:"އެކުއެކީގައި ދިމާވާ ޖިންސީ އިތުރު އުނދަގުލެއް", d:"އަވަހަށް މަނިބޭރުވުން، މަނިބޭރުވުން މާބޮޑަށް ލަސްވުން، ނުވަތަ ޖިންސީ އެދުންވެރިކަން ކުޑަވުމަކީ ގިނަފަހަރަށް ވާގިނެތުމުގެ މައްސަލައާ އެކުއެކީގައި ދިމާވާ ކަންކަމެވެ. އަދި މިކަންކަމާ މެދު ޑޮކްޓަރާ ވަކިން ޚާއްޞަކޮށް މަޝްވަރާކުރަން ޖެހިދާނެއެވެ."});
+  if(osaFlag) flags.push({t:"ނިދުމުގެ ތެރޭގައި ނޭވާލުމަށް ދިމާވާ މައްސަލައަކަށް ވުމުގެ ފުރުސަތު އޮތުން", d:"ގުގުރިދެމުން، ދުވާލުގަޑީގައި ނިދިއައުން، ނުވަތަ ނިދީގައި ނޭވާ ހުއްޓޭކަން އެހެން މީހަކަށް ފާހަގަކުރެވުމަކީ ސްލީޕް އެޕްނިއާ (sleep apnea) ގެ އަލާމާތްތަކަކަށް ވެދާނެއެވެ. މިއީ ވާގިނެތުމުގެ މައްސަލަ މެދުވެރިކުރުވާ، އާންމުކޮށް މާބޮޑު ސަމާލުކަމެއް ނުދެވޭ ސަބަބެކެވެ."});
+  if(obesityFlag) flags.push({t:"ހަށިގަނޑުގެ ބަރުދަން އާދަޔާޚިލާފަށް މަތިވުން (އޮބީސް ވުން)", d:`ލަފާކުރެވޭ ބީ.އެމް.އައި އަކީ ${bmi.value} (${bmi.category}) އެވެ. މާބޮޑަށް ބަރުދަން އިތުރުވުމަކީ ހޯރމޯންތަކަށާއި ލޭހޮޅިތަކަށް އަސަރުކޮށްގެން ވާގިނެތުމުގެ މައްސަލައަށް މަގުފަހިކުރާ ކަމެކެވެ. އަދި ބަރުދަން ލުއިކުރުމުން ގިނަފަހަރަށް މި މައްސަލައަށް ހައްލު ލިބެއެވެ.`});
+  if(smoking >= 2) flags.push({t:"މިހާރު ދުންފަތުގެ އިސްތިއުމާލުކުރުން ނުވަތަ ސިގިރޭޓް ބުއިން", d:"ސިގިރޭޓް ބުއިމުގެ ސަބަބުން ފިރިހެން ހަށިގަނޑަށް ލޭ ފޯރުކޮށްދޭ ލޭހޮޅިތަކަށް ސީދާ ގެއްލުން ލިބެއެވެ — ތިރީގައިވާ ޚާއްޞަ ބަޔަށް ބައްލަވާށެވެ."});
+  if(likelyDrugRelated) flags.push({t:"އަލުން ބަލައި މުރާޖާކުރަންޖެހޭ ބޭސް، އަލްކޮހޯލް، ނުވަތަ މަސްތުވާތަކެތި", d:"ލޭމައްޗަށްދާތީ ބޭނުންކުރާ ބައެއް ބޭސްތައް، ޑިޕްރެޝަނަށް ދޭ ބޭސްތައް، ޕްރޮސްޓޭޓްގެ ބޭސްތައް، ގިނައިން ބަނގުރާ ބުއިން އަދި މަސްތުވާތަކެތި ބޭނުންކުރުމަކީ ވާގިނެތުމުގެ މައްސަލައަށް މަގުފަހިކޮށްދާނެ ކަންކަމެވެ."});
+  if(moodFlag) flags.push({t:"މޫޑު، ސްޓްރެސް، ނުވަތަ ގުޅުންތަކާ ގުޅޭ ކަންކަން", d:"ތިބާގެ ޖަވާބުތަކުން ދައްކާގޮތުގައި ސްޓްރެސް، މޮޅިވެރިކަން ނުވަތަ ގުޅުމުގައި ހުރި މައްސަލަތަކަކީ މީގައި ދައުރެއް އޮވެދާނެ ކަންކަމެވެ — މިއީ އާންމު އަދި ޖިސްމާނީ ސަބަބުތަކާ އެކުއެކީގައި ފަރުވާކުރެވިދާނެ ކަންކަމެވެ."});
+  if(likelyPsychogenic) flags.push({t:"ވަކި ހާލަތަކާ ނުވަތަ ނަފްސާނީ ކަމަކާ ގުޅުންހުރި ކަމަށް ދައްކާ ސިފަތައް", d:"ހޭލާއިރު ގުނަވަން ވަރުގަދަވެފައި ހުރެފައި، ވަކި ޚާއްޞަ ހާލަތްތަކެއްގައި ވަރުގަދަވާން އުނދަގޫވުން، ޚާއްޞަކޮށް ކުއްލިއަކަށް މިކަން ދިމާވާން ފެށުމަކީ ހަމައެކަނި ޖިސްމާނީ ސަބަބަކަށްވުރެ ބޮޑަށް ހާސްކަމާއި ނުތަނަވަސްކަމަށް ނުވަތަ ވަކި ހާލަތަކާ ގުޅުންހުރި ކަމެއް ކަމަށް ބުރަވެވޭ ކަމެކެވެ."});
+
+  let pathway = [];
+  if(cardiacCategory === "high"){
+    pathway.push({title:"ލަސްނުކޮށް ޑޮކްޓަރަކަށް ދެއްކުން — އެންމެ ފުރަތަމަ ހިތާއި ލޭހޮޅިތަކުގެ ބެލުމެއް", desc:"މޭގައި ރިއްސުން ނުވަތަ ބުރަކޮށް އުޅޭއިރު އަލާމާތްތައް ފެންނަކަމަށް، އަދި/ނުވަތަ ނައިޓްރޭޓް އެކުލެވޭ ބޭސް ބޭނުންކުރާކަމަށް ފާހަގަކޮށްފައިވާތީ، އަމިއްލައަށް ނަގާ ބޭހާއި އޮންލައިންކޮށް ގަންނަ ބޭސް ހިމެނޭހެން، ވާގިނެތުމުގެ އެއްވެސް ފަރުވާއެއް ފެށުމުގެ ކުރިން ޑޮކްޓަރީ ޓެސްޓުތައް ހަދަން ޖެހެއެވެ."});
+  }
+  pathway.push({title:"އާއިލީ ޑޮކްޓަރު ނުވަތަ ޢާންމު ބަލިތަކުގެ ޑޮކްޓަރަކުން (ޖީޕީ) ފެއްޓެވުން", desc:"ގާތްގަނޑަކަށް ކޮންމެ މީހަކަށްވެސް މިއީ އެންމެ ފައިދާހުރި ފުރަތަމަ ފިޔަވަޅެވެ: ސިއްހީ މައުލޫމާތު ފުރިހަމައަށް ބެލުން، ޖިސްމާނީ ބެލުންތައް ބެލުން، އަސާސީ ލޭގެ ޓެސްޓުތައް ހެދުން، އަދި އެންމެ ފުރަތަމަ ދޭނެ ފަރުވާއެއް ނުވަތަ ޚާއްޞަ ޑޮކްޓަރަކަށް ދެއްކުމާ މެދު ގޮތެއް ނިންމުން."});
+  if(cardiacCategory !== "high"){
+    pathway.push({title:"ހިތާއި ލޭހޮޅިތަކުގެ ނުރައްކާ ހުރި މިންވަރު ބެލުން", desc:"މި އެޕޮއިންޓްމަންޓްގެ ތެރެއިން ހިތާއި ލޭހޮޅިތަކުގެ ނުރައްކާ ހުރި މިންވަރު ޚާއްޞަކޮށް ބަލައިދިނުމަށް އެދޭށެވެ — ލޭގެ ޕްރެޝަރު، ކޮލެސްޓްރޯލް، ލޭގައި ހަކުރު ހުރި މިންވަރު، އަދި ބަރުދަން — ސަބަބަކީ ވާގިނެތުމުގެ މައްސަލައަކީ ލޭހޮޅިތަކުގެ ބަލިތަކުގެ ކުރީކޮޅުގެ އަލާމާތެއްގެ ގޮތުގައި ބެލެވޭ ކަމަކަށް ވާތީއެވެ."});
+  }
+  if(likelyHormonal) pathway.push({title:"ފޮނުވިދާނެ ޚާއްޞަ ޑޮކްޓަރު: އެންޑޮކްރިނޮލޮޖިސްޓް (ހޯރމޯންގެ ޚާއްޞަ ޑޮކްޓަރު)", desc:"ދެ ފަހަރެއްގެ މަތިން ހެނދުނު ޓެސްޓްކުރި ޓެސްޓޮސްޓަރޯންގެ މިންވަރު ނުވަތަ އެހެނިހެން ހޯމޯން ޓެސްޓުތަކުގެ ނަތީޖާ ރަނގަޅު ނޫންނަމަ، ހޯމޯންގެ ޚާއްޞަ ތަހުލީލުތައް ކުރުމަށާއި ފަރުވާ ހޯދުމަށް ޑޮކްޓަރު ތިޔަބޭފުޅާ ސްޕެޝަލިސްޓަކަށް ރިފަރކޮށްފާނެއެވެ."});
+  if(likelyNeuroStructural || curvatureFlag || (otherSexualFlag && otherSexual!==3)) pathway.push({title:"ފޮނުވިދާނެ ޚާއްޞަ ޑޮކްޓަރު: ޔޫރޮލޮޖިސްޓް (ކުޑަކަމުދާ ނިޒާމުގެ ޚާއްޞަ ޑޮކްޓަރު)", desc:"ގުނަވަނުގެ އޮނިގަނޑާ ގުޅުންހުރި ކަންކަމާއި، ފިރިހެން ހަށިގަނޑު އެއްފަރާތަކަށް ލެނބިފައި ހުރުން ނުވަތަ ޖިންސީ އެހެން މައްސަލައެއް އެކުލެވިގެންވާނަމަ، ޔޫރޮލޮޖިސްޓަކަށް ތިޔަބޭފުޅާ ސީދާ ބަލައި ޗެކުކުރެވިދާނެއެވެ. އަދި ބޭނުންވެއްޖެ ހާލަތެއްގައި ވެކިއުމް ޑިވައިސްތަކާއި، އިންޖެކްޝަން، ނުވަތަ އޮޕަރޭޝަން ފަދަ ޚާއްޞަ ފަރުވާތަކާ ބެހޭގޮތުން މަޝްވަރާކުރެވިދާނެއެވެ."});
+  if(osaFlag) pathway.push({title:"ނިދުމުގެ މައްސަލަތައް ދެނެގަތުމަށް އެސެސްމެންޓެއް ހެދުމަށް ވިސްނާލުން", desc:"ނިދީގައި ނޭވާލާން އުނދަގޫވާ ބަލި (ސްލީޕް އެޕްނިއާ) ހުރިކަމަށް ޝައްކުކުރެވޭނަމަ، ޑޮކްޓަރު ތިޔަބޭފުޅާ \"ސްލީޕް ސްޓަޑީ\" އެއް ހެދުމަށް ރިފަރކޮށްފާނެއެވެ — ސްލީޕް އެޕްނިއާއަށް ފަރުވާ ދިނުމަކީ އޭގެ ޒާތުގައިވެސް ފިރިހެން ހަށިގަނޑުގެ ވަރުގަދަކަން (އިރެކްޓައިލް ފަންކްޝަން) ރަނގަޅުކޮށްދޭނެ ކަމެކެވެ."});
+  if(likelyPsychogenic || moodFlag) pathway.push({title:"ރިފަރކުރެވިދާނެ ފަރާތްތައް: ސައިކޮލޮޖިސްޓް، ސައިކޭޓްރިސްޓް، ނުވަތަ ސެކްސް ތެރަޕިސްޓް", desc:"ވަކި ހާލަތްތަކަކާ ގުޅިގެން ދިމާވާ ކަންކަމާއި، ދެރަވެ މާޔޫސްވުމާއި، ހާސްކަން ނުވަތަ ދެމަފިރިންގެ ގުޅުމުގައި މައްސަލަ ޖެހޭނަމަ، ކައުންސިލިންގ ނުވަތަ ސެކްސް ތެރަޕީ (އެކަނި ނުވަތަ ބޭހާއެކު) އަކީ ގިނަފަހަރަށް ވަރަށް ނަތީޖާ ރަނގަޅު ފަރުވާއެކެވެ."});
+  if(likelyDrugRelated) pathway.push({title:"ބޭސް، ރާ ނުވަތަ މަސްތުވާތަކެތި ބޭނުންކުރާ މިންވަރު މުރާޖަޢާކުރުން", desc:"ތިޔަބޭފުޅާ ބޭނުންކުރާ ހުރިހާ ބޭހެއްގެ ފުރިހަމަ ލިސްޓެއް ގެންދަވާށެވެ. ޑޮކްޓަރު ލިޔެދީފައިވާ އެއްވެސް ބޭހެއް އަމިއްލައަށް ހުއްޓާނުލާށެވެ — އެ ބޭހަކުން މި މައްސަލައަށް އަސަރުކުރާނަމަ، ބަދަލުގައި ބޭނުންކުރާނެ އެހެން ބޭހަކާ ގުޅޭގޮތުން ޑޮކްޓަރަށް ލަފާދެވިދާނެއެވެ."});
+  if(pathway.length === 1) pathway.push({title:"އާންމު ޞިއްޙީ ޓެސްޓުތައް ހެދުން (ޖެނެރަލް ވަރކް-އަޕް)", desc:"މައްސަލަ ދިމާވާ ވަކި ޚާއްޞަ ސަބަބެއް ފާހަގަނުކުރެވުނު ކަމުގައި ވިޔަސް — ޢާންމު ބަލިތަކުގެ ޑޮކްޓަރަކަށް އަސާސީ ޓެސްޓުތައް ހަދައި، އެއަށްފަހު ކުރިއަށްދާނެ ގޮތުގެ އިރުޝާދު ދެވިދާނެއެވެ. ސަބަބަކީ ޖިންސީ ނުކުޅެދުންތެރިކަން (އިރެކްޓައިލް ޑިސްފަންކްޝަން) މެދުވެރިވުމުގައި ގިނަފަހަރަށް އެއް ސަބަބަށްވުރެ ގިނަ ސަބަބުތައް އެކުލެވިގެންވާތީއެވެ."});
+
+  const bloodTests = [
+    {n:"ބަނޑުހައިކަންމަތީ ހުންނައިރު ލޭގައި ހަކުރު ހުރި މިންވަރު (ފާސްޓިންގ ބްލަޑް ގްލޫކޯޒް) އަދި/ނުވަތަ އެޗް.ބީ.އޭ.ވަން.ސީ (HbA1c) ޓެސްޓު", w:"ގައިދާރުނުވުމުގެ މައްސަލަ (އިރެކްޓައިލް ޑިސްފަންކްޝަން) ދިމާވާ އެންމެ އާންމު ސަބަބު ކަމަށްވާ ހަކުރުބަލި ހުރިތޯ ބެލުމަށް."},
+    {n:"ބަނޑުހައިކަންމަތީ ހުންނައިރު ލޭގައި ސަރުބީ ހުރި މިންވަރު ބެލުން (ފާސްޓިންގ ލިޕިޑް ޕްރޮފައިލް)", w:"ކޮލެސްޓްރޯލްގެ ސަބަބުން އަސަރުކުރަނީ ގުނަވަން ވާންވުމުގައި ބައިވެރިވާ ކުދި ލޭހޮޅިތަކަށެވެ."},
+    {n:"ހެނދުނުގެ ވަގުތުގައި ޓޯޓަލް ޓެސްޓޮސްޓަރޯން ބެލުން، ދެ ފަހަރެއްގެ މަތިން", w:"މި ޓެސްޓު ތަކުރާރުކުރަނީ ދުވަހުގެ އެކި ވަގުތުތަކުގައި މީގެ މިންވަރު ބަދަލުވާތީއެވެ؛ އަދި ހޯމޯން ފަރުވާއެއް ބޭނުންވޭތޯ ނިންމުމަށް މިއީ މުހިންމު ޓެސްޓެކެވެ."}
+  ];
+  if(likelyHormonal) bloodTests.push({n:"އެލް.އެޗް (LH)، ޕްރޯލެކްޓިން (prolactin)، އަދި ތައިރޮއިޑް މަސައްކަތްކުރާ މިންވަރު ބެލުން (ތައިރޮއިޑް ފަންކްޝަން)", w:"މި ޓެސްޓުތައް ހަދަން އަންގަނީ ޓެސްޓޮސްޓަރޯން ދަށްވެއްޖެނަމަ ނުވަތަ އެހެން ހޯމޯނަކާ ގުޅުންހުރި މައްސަލައެއް ކަމަށް ޝައްކުކުރެވޭ އަލާމާތްތައް ފެންނަނަމައެވެ."});
+  const bedside = [
+    {n:"ލޭގެ ޕްރެޝަރު ބެލުން", w:"މިއީ ހިތާއި ލޭހޮޅިތަކުގެ ބަލިތައް ޖެހުމުގެ ފުރުސަތު އޮތް މިންވަރު ދެނެގަތުމަށާއި، ބޭނުންކުރާ ބޭސްތަކުގެ ރައްކާތެރިކަމަށްޓަކައި ބަލަންޖެހޭ ކަމެކެވެ."},
+    {n:"ބަރުދަން، އިސްކޮޅު، އަދި އުނަގަނޑުގެ ވަށަމިން", w:"ބީ.އެމް.އައި (BMI) ހިސާބުކުރުމަށާއި މެޓަބޮލިކް ނުރައްކާތައް ދެނެގަތުމަށް ބޭނުންކުރެއެވެ."},
+    {n:"ޖިންސީ ގުނަވަނާއި އާންމު ހަށިގަނޑުގެ ބޭރުފުށުގެ ބެލުންތައް (ފިޒިކަލް އެގްޒެމިނޭޝަން)", w:"ޖިންސީ ގުނަވަން ގުދުވެފައި ހުރިތޯ ނުވަތަ ހަރުތަންތަން (ޕްލާކްސް) ހުރިތޯ ބެލުމަށާއި، އޮށްދެކޮށީގެ ސައިޒު އަދި ހޯމޯން ނުވަތަ ލޭހޮޅިތަކުގެ ބައްޔެއްގެ ނިޝާނެއް ހުރިތޯ ޗެކްކުރުން."}
+  ];
+  const specialist = [];
+  if(cardiacCategory !== "low") specialist.push({n:"އީ.ސީ.ޖީ (ECG) ހެދުމާއި ހިތުގެ ޚާއްސަ ޑޮކްޓަރަކަށް ދެއްކުން", w:"ހިތާއި ލޭހޮޅިތަކުގެ ނުރައްކާތައް ސާފުކުރުމަށާއި، ޖިންސީ ގުޅުން އަލުން ހިންގުމުގެ ނުވަތަ ފަރުވާ ފެށުމުގެ ރައްކާތެރިކަން ކަށަވަރުކުރުމަށް."});
+  if(likelyNeuroStructural || curvatureFlag) specialist.push({n:"ޕީނައިލް ޑޮޕްލަރ އަލްޓްރާސައުންޑް", w:"ޖިންސީ ގުނަވަނަށް އަދި އޭގެ އެތެރޭގައި ލޭދައުރުވާ މިންވަރު ބެލުން؛ މިއީ ލޭހޮޅިތަކުގެ ނުވަތަ ގުނަވަނުގެ އޮނިގަނޑުގެ މައްސަލައަކަށް ޝައްކުކުރެވޭނަމަ ބޭނުންތެރި ޓެސްޓެކެވެ."});
+  if(osaFlag) specialist.push({n:"ނިދުމުގެ ދިރާސާ (ސްލީޕް ސްޓަޑީ)", w:"ނިދީގައި ނޭވާލާން އުނދަގޫވާ ބައްޔެއް (އޮބްސްޓްރަކްޓިވް ސްލީޕް އެޕްނިއާ) ހުރިކަން ނުވަތަ ނެތްކަން ކަށަވަރުކުރުމަށް."});
+  specialist.push({n:"IIEF-5 / SHIM ސްކޯ މޮނިޓަރކުރުން", w:"ވަކި މުއްދަތުތަކެއްގެ މަތިން މި މިންގަނޑު ތަކުރާރުކޮށް ބެލުމަކީ، ފަރުވާއިން އަސަރުކުރޭތޯ ނިންމުމަށް ޑޮކްޓަރަށް އެހީތެރިވެދޭނެ ކަމެކެވެ."});
+
+  function invBlock(title, items){
+    return `<div class="inv-cat">${title}</div>` + items.map(i=>`<div class="inv-item"><span class="inv-name">${i.n}</span><span class="inv-why">${i.w}</span></div>`).join("");
+  }
+
+  const summaryLines = [
+    "ERECTILE HEALTH SELF-CHECK — SUMMARY FOR YOUR DOCTOR",
+    "------------------------------------------------------",
+    `IIEF-5 (SHIM) score: ${iiefScore}/25 — ${sevLabel}`,
+    `PHQ-2 mood screen: ${phq2}/6 ${phq2>=3 ? "(positive — discuss mood)" : "(negative)"}`,
+    bmi ? `BMI: ${bmi.value} (${bmi.category}) — height ${bmi.height}cm, weight ${bmi.weight}kg` : "",
+    `Duration of symptoms: ${answers.duration.label}`,
+    `Onset: ${answers.onset.label}; Morning erections: ${answers.morning.label}; Pattern: ${answers.situational.label}`,
+    `Penile curvature/pain: ${answers.curvature.label}`,
+    `Other sexual difficulty: ${answers.otherSexual.label}`,
+    `Prior treatment tried: ${answers.priorTx.label}`,
+    `Cardiovascular risk factors: ${answers.cvRisk.label}`,
+    `Chest pain/exertional symptoms: ${answers.chestPain.label}`,
+    `Smoking: ${answers.smoking.label}`,
+    `Physical activity: ${answers.activity.label}`,
+    `Sleep/OSA screen: ${answers.osa.label}`,
+    `Hormonal symptoms: ${answers.hormonal.label}`,
+    `Regular medications: ${answers.meds.label}`,
+    `Nitrate use: ${answers.nitrate.label}`,
+    `Alcohol: ${answers.alcohol.label}`,
+    `Recreational drugs: ${answers.drugs.label}`,
+    `Self-medication history: ${answers.selfMedHx.label}`,
+    `Pelvic/neurological history: ${answers.pelvicNeuro.label}`,
+    `Relationship status: ${answers.relationship.label}`,
+    `Cardiac risk category (self-check estimate): ${cardiacCategory.toUpperCase()}`,
+  ].filter(Boolean).join("\n");
+
+  const resultHTML = `
+    <div class="card">
+      <div class="result-header"><span class="badge ${sevBadge}">${sevLabel}</span></div>
+      <div class="quick-facts">
+        <div class="qf"><div class="qf-label">IIEF-5 ސްކޯ</div><div class="qf-value">${iiefScore}/25</div></div>
+        <div class="qf"><div class="qf-label">މޫޑު ދެނެގަތުން (PHQ-2)</div><div class="qf-value">${phq2}/6</div></div>
+        ${bmi ? `<div class="qf"><div class="qf-label">ބީ.އެމް.އައި (BMI)</div><div class="qf-value">${bmi.value} · ${bmi.category}</div></div>` : ``}
+        <div class="qf"><div class="qf-label">ހިތުގެ ބަލިތަކުގެ ނުރައްކާ (ލަފާކުރެވޭ)</div><div class="qf-value">${cardiacCategory==='high'?'ބޮޑު':cardiacCategory==='intermediate'?'މެދުމިންވަރު':'ކުޑަ'}</div></div>
+      </div>
+      ${nitrateDanger ? `
+        <div class="alert-box urgent">
+          <h3>⚠ އީ.ޑީ ބޭސް ބޭނުންނުކުރައްވާ — ފުރަތަމަ ޑޮކްޓަރާ މަޝްވަރާކުރައްވާ</h3>
+          <p>ތިޔަބޭފުޅާ ވަނީ މޭގައި ރިއްސާތީ ނުވަތަ އެންޖައިނާއަށް 'ނައިޓްރޭޓް' އެކުލެވޭ ބޭހެއް ބޭނުންކުރައްވާ ކަމަށް ބަޔާންކުރައްވާފައެވެ. ނައިޓްރޭޓް ބޭސްތަކާއެކު އީ.ޑީ ގުޅިބޭސްތައް (ސިލްޑެނަފިލް، ޓަޑަލަފިލް، ވަރޑެނަފިލް، އެވަނަފިލް) ބޭނުންކުރުމަކީ ލޭގެ ޕްރެޝަރު ނުރައްކާތެރި މިންވަރަކަށް ދަށްވެ، ފުރާނައަށް ގެއްލުންވެދާނެ ކަމެކެވެ. ޑޮކްޓަރަކާ މަޝްވަރާނުކޮށް، ޑޮކްޓަރު ލިޔެދީފައިވާ ބޭހެއް ނަމަވެސް އަދި އެނޫން ބޭހެއް ނަމަވެސް އެއްވެސް އީ.ޑީ ބޭހެއް ބޭނުންނުކުރައްވާށެވެ.</p>
+        </div>` : ``}
+      ${chestPainUrgent ? `
+        <div class="alert-box urgent">
+          <h3>⚠ ލަސްނުކުރައްވާ ޑޮކްޓަރަކަށް ދައްކަވާ</h3>
+          <p>ހަރަކާތްތެރިވެ އުޅޭއިރު ނުވަތަ ބުރަ މަސައްކަތެއް ކުރާއިރު މޭގައި ރިއްސުން، ނޭވާ ކުރުވުން، ނުވަތަ ބޯއެނބުރުން ފަދަ ކަންކަން ދިމާވާ ކަމަށް ތިޔަބޭފުޅާ ބަޔާންކުރެއްވިއެވެ. ބުރަ ޖިސްމާނީ ނުވަތަ ޖިންސީ ހަރަކާތްތައް އަލުން ފެށުމުގެ ކުރިން އަދި އެއްވެސް އީ.ޑީ ފަރުވާއެއް ފެށުމުގެ ކުރިން މިކަންކަން ޑޮކްޓަރަކު ލައްވާ ޗެކްކުރަންވާނެއެވެ.</p>
+        </div>` : ``}
+    </div>
+
+    <div class="card">
+      <h2 class="section">ހިތުގެ ދުޅަހެޔޮކަން ބެލުން — އީ.ޑީ އެސެސްމަންޓުގެ މުހިންމު ބައެއް</h2>
+      <p class="section-sub">ވާގިނެތުމުގެ މައްސަލަ (އީ.ޑީ) އާއި ހިތާއި ލޭހޮޅިތަކުގެ ބަލިތަކަކީ އެއް ލޭހޮޅިތަކަކާ ގުޅިފައިވާ ކަންކަމެވެ. އެހެންކަމުން، ހިތުގެ ބަލީގެ އަލާމާތްތައް ފެންނަ މީހުން އެކަންޏެއް ނޫނެވެ، އީ.ޑީގެ މައްސަލަ ހުންނަ ކޮންމެ މީހަކުވެސް ހިތާއި ލޭހޮޅިތަކުގެ ދުޅަހެޔޮކަން ޗެކްކުރުމަކީ ވަރަށް ބޮޑަށް ލަފާދެވިފައިވާ ކަމެކެވެ.</p>
+      <div class="risk-box ${cardiacCategory}">
+        <h3>${cardiacTitle}</h3>
+        <p>${cardiacText}</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section">ޑޮކްޓަރަށް ދެއްކުމުގެ ކުރިން — މިއަދުން ފެށިގެން އަމިއްލައަށް ކުރެވިދާނެ ކަންކަން</h2>
+      <p class="section-sub">މީގެއިން އެއްވެސް ކަމަކީ ޑޮކްޓަރީ ފަރުވާއެއްގެ ބަދަލުގައި ކުރެވޭނެ ކަމެއް ނޫނެވެ. އެހެންނަމަވެސް، ޑޮކްޓަރަށް ދެއްކުމަށް ތައްޔާރުވަމުންދާއިރު މި ކަންކަމަކީ ވަގުތުން ފެށިދާނެ ރައްކާތެރި ކަންކަމެވެ.</p>
+      <ul class="ok-list" style="font-size:.95rem;">
+        <li>${smoking>=2 ? "ސިގިރޭޓު ނުވަތަ ދުންފަތުގެ އިސްތިއުމާލުކުރުން ހުއްޓާލުމަށް މި ހަފުތާގެ ތެރޭގައި ތާރީޚެއް ކަނޑައަޅާށެވެ" : smoking===1 ? "ދުންފަތާ ދުރުގައި ދެމިހުންނާށެވެ — އެންމެ އުނދަގޫ ބައި ތިބާއަށް މިހާރު ވަނީ ކާމިޔާބު ކުރެވިފައެވެ" : "ދުންފަތާ ދުރުހެލިވުން މަތީ ދެމިހުންނާށެވެ — މިއީ ބަދަލުކުރެވިދާނެ އެންމެ ބޮޑު އެއް ނުރައްކަލެވެ"}</li>
+        <li>ހަފުތާގެ ގިނަ ދުވަސްތަކުގައި، 30 އާއި 40 މިނެޓާ ދެމެދުގެ ވަގުތަކަށް ބާރަށް ހިނގުން ނުވަތަ އެފަދަ ކަސްރަތެއް ކުރަން ފަށާށެވެ، ނުވަތަ އެ މިންވަރަށް ކަސްރަތު ކުރުމަށް އަމާޒު ހިފާށެވެ</li>
+        <li>ކޮންމެ ދުވަހަކު ޕެލްވިކް ފްލޯރ (ކީގަލް) ކަސްރަތުތައް ފަށާށެވެ — ތަފްސީލު ތިރީގައި؛ މި ކަސްރަތުގެ ފައިދާ ފެންނަން އާންމުކޮށް 6 ހަފުތާއާއި 12 ހަފުތާއާ ދެމެދުގެ މުއްދަތެއް ނަގައެވެ</li>
+        <li>އަލްކޮހޯލް ބުއިން މަދުކުރާށެވެ، ޚާއްޞަކޮށް ގިނައިން ނުވަތަ ގަވާއިދުން ބޯނަމައެވެ. އަދި މަސްތުވާތަކެތި ބޭނުންކުރުމާ ދުރުހެލިވާށެވެ</li>
+        <li>ނިދުމުގެ އާދަތައް ރަނގަޅުކުރާށެވެ. އަދި ގުގުރިދެމުން ނުވަތަ ނިދީގައި ނޭވާލާން އުނދަގޫވާކަން އެހެން މީހަކަށް ފާހަގަކުރެވިފައިވާނަމަ، ޑޮކްޓަރަށް އެކަން ބުނެދިނުމަށްޓަކައި ނޯޓުކުރާށެވެ</li>
+        <li>މި މައްސަލަ ފެށުނު ދުވަސްވަރާއި، މިއީ އަބަދު ދިމާވާ ކަމެއްތޯ ނުވަތަ ވަކި ހާލަތްތަކެއްގައި ދިމާވާ ކަމެއްތޯއާއި، އަދި މިކަން އިތުރަށް ގޯސްވާ ނުވަތަ ލުއިވާ ކަމަށް ފާހަގަކުރެވޭ ކަންކަން ލިޔެފައި ބަހައްޓާށެވެ</li>
+        <li>ޑޮކްޓަރަށް ދައްކަން ދާއިރު، މިހާރު ބޭނުންކުރަމުންދާ ހުރިހާ ބޭސްތަކާއި ސަޕްލިމެންޓްތަކުގެ ލިސްޓެއް، އެ ބޭނުންކުރާ މިންވަރާއެކު ގެންދާށެވެ</li>
+        <li>ފަސޭހަކަމަށް ޤަބޫލުކުރެވޭނަމަ، ބައިވެރިޔާއާ މި ވާހަކަ ހާމަކަން ބޮޑު ގޮތެއްގައި ދައްކާށެވެ — ދެމަފިރިންގެ ގުޅުން އޮތް ގޮތް އެނގުމަކީ ޑޮކްޓަރަށް ވަރަށް ބޮޑަށް އެހީތެރިވެދޭނެ ކަމެކެވެ. އަދި މީގެ ސަބަބުން ކުރިމަތިވާ ނަފްސާނީ ޕްރެޝަރު ކުޑަކޮށްދޭނެއެވެ</li>
+        <li>ޑޮކްޓަރަށް ދެއްކުމުގެ ކުރިން ނުވަތަ ފަހުން، އެއްވެސް ބަދަލެއް އައިސްފައިވޭތޯ ބެލުމަށްޓަކައި، 4 އާއި 6 ހަފުތާއާ ދެމެދުގެ މުއްދަތެއްގައި އަލުން މި ސުވާލު ކަރުދާސް ފުރާށެވެ</li>
+        <li><strong>ނުކުރައްވާ:</strong> ޑޮކްޓަރެއްގެ ލަފައެއް ނެތި، ޖިންސީ ބާރުގަދަކުރާ އެއްވެސް ބޭހެއް (އެހެން ތަނަކުން ދީފައިވާ، އޮންލައިންކޮށް ގަނެފައިވާ، ނުވަތަ މީހެއްގެ އަތުން ހޯދާފައިވާ) ބޭނުން ނުކުރާށެވެ — ތިރީގައިވާ ރައްކާތެރިކަމާ ބެހޭ ބައި ބައްލަވާށެވެ</li>
+      </ul>
+    </div>
+
+    ${flags.length ? `
+    <div class="card">
+      <h2 class="section">ތިބާގެ ޖަވާބުތަކުން ފާހަގަކުރެވުނު ކަންކަން</h2>
+      <p class="section-sub">މިއީ ޑޮކްޓަރާ މަޝްވަރާކުރުން މުހިންމު ކަންކަމެވެ — މިއީ ބައްޔެއް ދެނެގަތުމެއް (ޑައިގްނޯސިސްއެއް) ނޫނެވެ.</p>
+      <div class="flags-wrap">
+        ${flags.map(f=>`<div class="flag-card"><p class="flag-title">${f.t}</p><p class="flag-desc">${f.d}</p></div>`).join("")}
+      </div>
+    </div>` : ``}
+
+    <div class="card">
+      <h2 class="section">ދެން ކުރިއަށްދާން އެދެވިގެންވާ ގޮތް — ތަރުތީބުން ދައްކަންވީ ފަރާތްތައް</h2>
+      <ul class="path-list">
+        ${pathway.map((p,i)=>`<li><div class="path-num">${i+1}</div><div><p class="path-title">${p.title}</p><p class="path-desc">${p.desc}</p></div></li>`).join("")}
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 class="section">ފުރަތަމަ ފަހަރަށް ދައްކާއިރު އާންމުކޮށް މަޝްވަރާކުރެވޭ ޓެސްޓުތައް</h2>
+      <p class="section-sub">މީގެ ތެރެއިން ތިބާއަށް ބޭނުންވަނީ ކޮން ޓެސްޓުތަކެއްކަން ނިންމާނީ ޑޮކްޓަރެވެ.</p>
+      ${invBlock("ލޭގެ ޓެސްޓުތައް", bloodTests)}
+      ${invBlock("ޖިސްމާނީ ގޮތުން ނުވަތަ ކްލިނިކުގައި ހުރެގެން ބަލާ ބެލުންތައް", bedside)}
+      ${invBlock("ޚާއްޞަ ޓެސްޓުތައް (ބޭނުންވާ ކަމަށް ފެނިއްޖެނަމަ)", specialist)}
+    </div>
+
+    <div class="card">
+      <h2 class="section">ދިރިއުޅުމުގެ ވައްޓަފާޅިއަށް ދޭންވީ ސަމާލުކަން: ސިގިރޭޓާއި ދުންފަތުގެ އިސްތިއުމާލުކުރުން</h2>
+      ${smoking >= 2 ? `
+        <div class="alert-box warn">
+          <h3>މިއީ ތިބާއަށް ގެނެވޭނެ އެންމެ މުހިންމު އެއް ބަދަލެވެ</h3>
+          <p>ދުންފަތުގެ އިސްތިއުމާލުކުރުމަކީ ފިރިހެން ހަށީގެ ގުނަވަނަށް ލޭ ފޯރުކޮށްދޭ ހިމަ ލޭހޮޅިތަކަށް ގެއްލުންދޭ ކަމެކެވެ. އަދި މިއީ ޖިންސީ ނުކުޅެދުންތެރިކަމަށް (އީ.ޑީ) މަގުފަހިކުރާ، އަދި ބަދަލުކުރެވިދާނެ އެންމެ ބޮޑު އެއް ނުރައްކަލެވެ. ކޮންމެ އުމުރެއްގައި ވިޔަސް، އަދި ގިނަ އަހަރުތަކެއް ވަންދެން ދުންފަތުގެ އިސްތިއުމާލުކޮށްފައި ވީނަމަވެސް، މިކަން ހުއްޓާލުމުން ހަފުތާތަކެއް ނުވަތަ މަސްތަކެއްގެ ތެރޭގައި އެދެވޭ ގޮތުގައި ލޭދައުރުވުން ރަނގަޅުވެގެންދެއެވެ. މީގެއިތުރުން ހިތާއި، ފުއްޕާމޭ އަދި ކެންސަރުގެ ނުރައްކަލުން ރައްކާތެރިވުމަށް ވެސް ބޮޑެތި ފައިދާތަކެއް ލިބިގެންދެއެވެ.</p>
+          <p>ދުންފަތުގެ އިސްތިއުމާލުކުރުން ހުއްޓާލުމަށް ލިބޭ އެހީތެރިކަމާ ބެހޭގޮތުން ޑޮކްޓަރާ މަޝްވަރާކުރާށެވެ (ކައުންސެލިންގ، ނިކޮޓިން ރިޕްލޭސްމަންޓް، ނުވަތަ ބޭސް) — ހަމައެކަނި އަމިއްލަ ހިތްވަރުން ހުއްޓާލަން މަސައްކަތް ކުރުމަށްވުރެ، މިފަދަ ގޮތްތައް އެއްކޮށްލައިގެން ކުރާ މަސައްކަތް ކާމިޔާބުވުމުގެ ފުރުޞަތު ދެގުނަ އިތުރުވެއެވެ. ހުއްޓާލާނެ ތާރީޚެއް ކަނޑައަޅާށެވެ، ތިބާ ދިރިއުޅޭ ގެއިންނާއި މަސައްކަތްކުރާ މާހައުލުން ދުންފަތުގެ ބާވަތްތައް ދުރުކުރާށެވެ، އަދި ދެން އެންމެ އަވަހަށް ޑޮކްޓަރަށް ދައްކާއިރު މިކަމުގައި އެހީތެރިވެދިނުމަށް ޑޮކްޓަރަށް މިކަން އަންގާށެވެ.</p>
+        </div>` : smoking === 1 ? `
+        <div class="alert-box info"><p><strong>ދުންފަތުގެ އިސްތިއުމާލުކުރުން ހުއްޓާލީތީ ސާބަހެވެ!</strong> ދުންފަތާ ދުރުގައި ހުންނަ ކޮންމެ ދުވަހަކީ ލޭހޮޅިތަކުގެ ދުޅަހެޔޮކަން އިތުރަށް ރަނގަޅުވަމުންދާނެ ދުވަހެކެވެ — ދުންފަތާ ދުރުގައި ދެމިހުރުމަކީ މި މައްސަލައަށާއި ތިބާގެ އާންމު ޞިއްޙަތަށް ކޮށްދެވޭނެ އެންމެ މުހިންމު އެއް ކަންތަކެވެ.</p></div>`
+        : `<div class="alert-box info"><p>ތިބާއަކީ މިހާރު ދުންފަތުގެ އިސްތިއުމާލުކުރާ މީހެއް ނޫނެވެ — އެގޮތުގައި ދެމިހުންނާށެވެ. ދުންފަތުގެ އިސްތިއުމާލުކުރުމަކީ ގުނަވަން ވަރުގަދަވުމުގައި (އިރެކްޝަންގައި) ބައިވެރިވާ ހިމަ ލޭހޮޅިތަކަށް ސީދާ އަސަރުކޮށ، ޖިންސީ ނުކުޅެދުންތެރިކަމަށް (އީ.ޑީ) މަގުފަހިކުރާ އެންމެ ބޮޑު އެއް ސަބަބެވެ.</p></div>`}
+    </div>
+
+    <div class="card">
+      <h2 class="section">ދިރިއުޅުމުގެ ވައްޓަފާޅިއަށް ސަމާލުކަން ދިނުން: ކަސްރަތު އަދި ޕެލްވިކް ފްލޯ ވަރުގަދަކުރުމުގެ ތަމްރީނުތައް</h2>
+      <p><strong>އެއިރޮބިކް ކަސްރަތު:</strong> ހަފުތާއަކު 4 ފަހަރު، ގާތްގަނޑަކަށް 40 މިނެޓު ވަންދެން ގަވާއިދުން މެދުމިންވަރަކުން ފެށިގެން ބުރަކޮށް ކުރެވޭ އެއިރޮބިކް ހަރަކާތްތަކުގެ ސަބަބުން (މިސާލަކަށް: ބާރަށް ހިނގުން، ބައިސްކަލު ދުއްވުން، ފެތުން)، ފިރިހެނުންގެ ޖިންސީ ގުނަވަން ވާންވުމުގެ މައްސަލަތައް ރަނގަޅުވާކަން ކްލިނިކަލް ދިރާސާތަކުން ވަނީ ދައްކައިފައެވެ. ޚާއްޞަކޮށް ބަރުދަން މާ ބޮޑަށް އިތުރުވެފައިވާ ނުވަތަ ހެލިފެލިވެނޫޅޭ މީހުންގެ މެދުގައެވެ. ${activity>=1 ? "ތިޔަ ދެއްވި ޖަވާބުތަކުން އެނގޭ ގޮތުގައި މިއަށްވުރެ އިތުރަށް ކަސްރަތު ކުރުމުގެ ޖާގަ އެބައޮތެވެ — މަޑުމަޑުން ފައްޓަވައިގެން މި އަމާޒަށް ވާސިލުވުމަށް މަސައްކަތްކުރައްވާށެވެ." : "ތިޔައީ މިހާރުވެސް ހެލިފެލިވެ އުޅުއްވާ ބޭފުޅެކެވެ — މިގޮތުގައި ދެމިހުންނަވާށެވެ، މިއީ ހަގީގަތުގައިވެސް މިކަމުން ރައްކާތެރިކޮށްދޭ ކަމެކެވެ."}</p>
+      <p><strong>ޕެލްވިކް ފްލޯ (ކީގަލް) ކަސްރަތުތައް:</strong> މި ކަސްރަތުތަކުގެ ސަބަބުން، ޖިންސީ ގުނަވަން ވާންވެފައި ބެހެއްޓުމަށް އެހީތެރިވެދޭ މަސްތައް ވަރުގަދަކޮށްދެއެވެ. އަދި ޖިންސީ ގުނަވަން ވާންވުމުގައި މައްސަލަ ދިމާވާ (އީ.ޑީ) ބައެއް ފިރިހެނުންނަށް، ޚާއްޞަކޮށް ލޭހޮޅިތަކުން މާ ފަސޭހައިން ލޭ އެނބުރިދާ މައްސަލަ (ވެނަސް ލީކް) ހުންނަ ފަރާތްތަކަށް މީގެ ސަބަބުން ލުއި ލިބޭކަން ދިރާސާތަކުން ވަނީ ސާބިތުވެފައެވެ.</p>
+      <ul class="ok-list">
+        <li>ކަސްރަތު ކުރަންވީ މަސްތައް ދެނެގަތުން: ކުޑަކަމުދާ ވަގުތު މެދުކަނޑާލުމަށް، ނުވަތަ ވައިބޭރުވިޔަނުދީ ހިފަހައްޓަން މަސްތައް ބާރުކޮށްލާ ގޮތަށް ބާރުކޮށްލާށެވެ</li>
+        <li>މި މަސްތައް ބާރުކޮށްލައިގެން 5 އާއި 10 ސިކުންތާ ދެމެދުގެ ވަގުތަކަށް ހިފަހައްޓައިގެން ހުރުމަށްފަހު، އެ ވަގުތަށް ދޫކޮށްލާށެވެ</li>
+        <li>ދުވާލަކު ތިން ފަހަރު، ކޮންމެ ފަހަރަކު 10 ފަހަރު މިގޮތަށް ތަކުރާރުކުރާށެވެ</li>
+        <li>މިކަމުގެ ހެޔޮ ނަތީޖާއެއް އާންމުކޮށް ފެންނަން ފަށާނީ މެދުކެނޑުމެއްނެތި މި ކަސްރަތު ކުރާތާ 6 ހަފުތާއާއި 12 ހަފުތާއާ ދެމެދުގެ މުއްދަތެއްގައެވެ</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 class="section">އަމިއްލައަށް ފަރުވާކުރުން: އަމިއްލައަށް ތިމާއަށް ކުރެވިދާނެ ކަންކަން، އަދި އެންމެ ފުރަތަމަ ޑޮކްޓަރަކަށް ދައްކަންޖެހޭ ޙާލަތްތައް</h2>
+      <p class="section-sub">${selfMedHx>=1 ? "ތިޔަ ދެއްވި ޖަވާބަށް ބަލާއިރު، މި ބައި ޚާއްޞަކޮށް ތިޔަބޭފުޅާއާ ވަރަށް ބޮޑަށް ގުޅެއެވެ." : "ޑޮކްޓަރަށް ދެއްކުމުގެ ކުރިން މި މަޢުލޫމާތު އެނގިފައި އޮތުން މުހިންމެވެ."}</p>
+      <div class="twocol">
+        <div>
+          <p class="subcard-title ok">ކުރު މުއްދަތަކަށް، އަމިއްލައަށް މަސައްކަތްކޮށްލުން އެންމެ ރަނގަޅު ކަންކަން</p>
+          <ul class="ok-list">
+            <li>ދުންފަތުގެ އިސްތިޢުމާލުކުރުން ހުއްޓާލުމާއި، މާގިނައިން ބަނގުރާ ބޭނުންކުރުން މަދުކުރުން</li>
+            <li>ގަވާއިދުން އެއިރޮބިކް ކަސްރަތު ކުރުމާއި ޕެލްވިކް ފްލޯ ތަމްރީނުތައް ކުރިއެރުވުން</li>
+            <li>ނިދުމުގެ އާދަތައް ރަނގަޅުކުރުން؛ ގުގުރިދެމުން ނުވަތަ ނިދީގައި ނޭވާލާން އުނދަގޫވުން (ސްލީޕް އެޕްނިއާ) ހުރިތޯ ބަލައި ޓެސްޓުކުރުން</li>
+            <li>ސްޓްރެސް ކުޑަކުރުން؛ ބައިވެރިޔާއާ މިކަމާ މެދު ހުޅުވާލެވިގެން ވާހަކަދެއްކުން</li>
+            <li>ދެން އެންމެ އަވަހަށް ޑޮކްޓަރަށް ދައްކާއިރު، ބޭނުންކުރަމުންދާ ބޭސްތަކާ ބެހޭގޮތުން މަޝްވަރާކުރުން (އަމިއްލައަށް ބޭސް ހުއްޓާނުލުން)</li>
+          </ul>
+        </div>
+        <div>
+          <p class="subcard-title no">އަމިއްލައަށް ބޭސް ބޭނުން ނުކުރައްވާ — މިއިން އެއްވެސް ކަމެއް ފާހަގަކުރެވޭނަމަ އެންމެ ފުރަތަމަ ޑޮކްޓަރަކަށް ދައްކަވާ</p>
+          <ul class="no-list">
+            <li>ނައިޓްރޭޓް އެކުލެވޭ އެއްވެސް ބޭހެއް (ހިތުގެ ބައްޔަށް ބޭނުންކުރާ ސްޕްރޭ ނުވަތަ ގުޅަބޭސް) ބޭނުންކުރައްވާނަމަ — ${nitrateDanger ? "<strong>މިއީ ތިޔަބޭފުޅާއާ ގުޅޭ ކަމެކެވެ</strong>" : "ނުރައްކާތެރި، އަދި ބައެއް ފަހަރު ފުރާނައަށް ގެއްލުންވާ ފަދަ ނޭދެވޭ އަސަރުތައް ކުރުން"}</li>
+            <li>ހަރަކާތްތެރިވެ އުޅޭއިރު މޭގައި ރިއްސުން، ނޭވާ ކުރުވުން، ނުވަތަ ބޯއެނބުރުން</li>
+            <li>ފަހަކުން ހާޓް އެޓޭކެއް ޖެހިފައިވުން، ސްޓްރޯކެއް ޖެހިފައިވުން، ނުވަތަ ހިތުގެ ވިންދު ހަމަނުޖެހޭ މައްސަލަ ކޮންޓްރޯލް ނުވެ ހުރުން</li>
+            <li>ލޭގެ ޕްރެޝަރު މާ މަތިވުން ނުވަތަ މާ ދަށްވުން ކޮންޓްރޯލް ނުވެ ހުރުން</li>
+            <li>އަލްފާ-ބްލޮކަރ އެއް ބޭނުންކުރައްވާނަމަ (ޕްރޮސްޓޭޓްގެ މައްސަލަތަކަށް އާންމުކޮށް ދޭ ބޭހެއް) — ބޭސް ބޭނުންކުރާނެ ގަޑިތަކާ މެދު އިރުޝާދު ބޭނުންވާނެ</li>
+            <li>ޕްރައިއަޕިޒަމް (އާދަޔާޚިލާފަށް ގިނައިރު ވާންވެފައި ހުރުން)، ސިކްލް ސެލް ބަލި، ނުވަތަ ލޮލުގެ ނުވަތަ ލޭގެ ބައެއް ބަލިތަކުގެ ތާރީޚެއް އޮތުން</li>
+            <li>ކުއްލިއަކަށް، ވަރަށް ބޮޑަށް، ނުވަތަ ހަލުވިކަމާއެކު އަލާމާތްތައް ގޯސްވުން، ނުވަތަ ނާރުތަކާ ގުޅުންހުރި އައު އަލާމާތްތަކެއް ފެނުން</li>
+            <li>ސައްޙަކަން ކަށަވަރުނުވާ އޮންލައިން ވަސީލަތްތަކުން ބޭސް ގަތުން — ވަގު ބޭސް ލިބުމަކީ ވަރަށް ބޮޑު ނުރައްކަލެކެވެ</li>
+          </ul>
+        </div>
+      </div>
+      ${selfMedHx>=1 ? `<div class="alert-box warn" style="margin-top:14px;"><p>ޑޮކްޓަރުގެ ލަފައަކާ ނުލައި ${selfMedHx===2 ? "މީގެ ކުރިން އީ.ޑީ (ޖިންސީ ބާރުގަދަކުރާ) ބޭސް ބޭނުންކޮށްފައިވާނަމަ" : "އީ.ޑީ (ޖިންސީ ބާރުގަދަކުރާ) ބޭސް ބޭނުންކުރުމާމެދު ވިސްނާފައިވާނަމަ"}، އެކަން ޑޮކްޓަރަށް ވިދާޅުވާށެވެ. އޭރުން އެއީ ތިޔަބޭފުޅާއަށް ރައްކާތެރި ބޭހެއްތޯ ބަލައި، ކުރިއަށް އޮތްތަނުގައި އެންމެ އެކަށީގެންވާ ފަރުވާއަކާ ބެހޭގޮތުން މަޝްވަރާކުރެވޭނެއެވެ.</p></div>` : ``}
+    </div>
+
+    <div class="card">
+      <h2 class="section">ފަރުވާގެ އިޚްތިޔާރުތައް ދެނެގަތުން (ޑޮކްޓަރާ މަޝްވަރާކުރުމަށްޓަކައި)</h2>
+      <p class="section-sub">މިއީ ޢާންމު މަޢުލޫމާތެކެވެ. ވަކިން ޚާއްޞަކޮށް ތިބާއަށް ދެވޭ އިރުޝާދެއް ނޫނެވެ — ތިބާގެ ޙާލަތާ ގުޅޭގޮތަށް މިކަން ނިންމަވާނީ ތިބާގެ ޑޮކްޓަރެވެ.</p>
+      <ul class="ladder">
+        <li><strong>ދިރިއުޅުމުގެ ވައްޓަފާޅިއަށް ގެންނަންޖެހޭ ބަދަލުތައް</strong> — ދުންފަތުގެ އިސްތިޢުމާލުކުރުން ހުއްޓާލުން، ކަސްރަތުކުރުން، ބަރުދަން ލުއިކުރުން، ބަނގުރާ ބުއިން މަދުކުރުން، ނިދުމުގައި ދިމާވާ ނޭވާލާ މައްސަލަތަކަށް (ސްލީޕް އެޕްނިއާ) ފަރުވާހޯދުން، އަދި ނަފްސާނީ ދުޅަހެޔޮކަމާއި ގުޅުންތަކާ ގުޅުންހުރި ކަންކަން ޙައްލުކުރުން. މިއީ ގިނަފަހަރަށް އެހެން ފަރުވާތަކާއެކު އިތުރު އެހީއެއްގެ ގޮތުގައި ބޭނުންކުރެވޭ ކަންކަމެވެ، ޑޮކްޓަރަކަށް ދެއްކުމުގެ ބަދަލުގައި ކުރާ ކަންކަމެއް ނޫނެވެ.</li>
+        <li><strong>ފުރަތަމަ ފިޔަވަޅު: އަނގައިން ދިރުވާ PDE5 އިންހިބިޓަރސް</strong> — ސިލްޑެނަފިލް، ޓަޑަލަފިލް، ނުވަތަ ވާޑެނަފިލް ފަދަ ގުޅަބޭސްތައް. ޑޮކްޓަރެއްގެ އިރުޝާދާއެކު ރަނގަޅަށް ބޭނުންކޮށްފިނަމަ މިއީ ނަތީޖާ ރަނގަޅު، ޢާންމުކޮށް ރައްކާތެރި ބޭސްތަކެކެވެ. ނަމަވެސް ނައިޓްރޭޓްސް އެކުލެވޭ ބޭސްތަކާއެކު އަދި އެހެނިހެން ބައެއް ޞިއްޙީ ޙާލަތްތަކުގައި މިއީ ނުރައްކާތެރި އެއްޗެކެވެ. ޑޮކްޓަރެއްގެ ލަފާ ހޯދަންޖެހެނީ މި ސަބަބަށްޓަކައެވެ.</li>
+        <li><strong>ގުޅަބޭސް އެކަށީގެންނުވާނަމަ ނުވަތަ އަސަރުނުކުރާނަމަ ބޭނުންކުރެވިދާނެ އެހެން އިޚްތިޔާރުތައް</strong> — ވެކިއުމް އިރެކްޝަން ޑިވައިސްތައް، އިންޖެކްޝަން ތެރަޕީ، ނުވަތަ އިންޓްރާޔުރީތުރަލް އަލްޕްރޮސްޓަޑިލް؛ ލޯ-އިންޓެންސިޓީ ޝޮކްވޭވް ތެރަޕީއަކީ ބައެއް ޚާއްޞަ ޑޮކްޓަރުން ފޯރުކޮށްދޭ އަލަށް ތަޢާރަފުވަމުން އަންނަ ފަރުވާއެކެވެ. މީގެ ހެކިތައް އިތުރުވަމުން ދިޔަނަމަވެސް، އަދިވެސް ދަނީ ތަރައްޤީވަމުންނެވެ.</li>
+        <li><strong>އޮޕަރޭޝަންކޮށްގެން ފަރުވާދިނުން</strong> — ޕީނައިލް އިމްޕްލާންޓް (ޕްރޮސްތީސިސް)، މިއީ ޢާންމުކޮށް އެހެން ފަރުވާތައް ތަޖުރިބާކުރުމަށްފަހު ބޭނުންކުރާ އިޚްތިޔާރެކެވެ.</li>
+        <li><strong>ޓެސްޓޮސްޓެރޯން ތެރަޕީ</strong> — މިއީ ލޭގެ ޓެސްޓުތަކުން މި ހޯމޯން ހަށިގަނޑުގައި ހަޤީޤަތުގައިވެސް މަދުކަން ކަށަވަރުވާނަމަ އެކަނި ދެވޭ ފަރުވާއެކެވެ؛ މިއީ ހަމައެކަނި ޖިންސީ ނުކުޅެދުންތެރިކަމަށް (އީ.ޑީ) އެންމެ ފުރަތަމަ ދެވޭ ފަރުވާއެއް ނޫނެވެ.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 class="section">ޑޮކްޓަރަށް ދައްކަންދާއިރު މި ގެންދަވާ</h2>
+      <p class="section-sub">މި ޚުލާޞާ ކޮޕީކުރައްވާ ނުވަތަ ޕްރިންޓްކުރައްވާ، އަދި މިހާރު ބޭނުންކުރައްވާ ބޭސްތަކުގެ ލިސްޓާއި ކުރިން ކޮށްފައިވާ މުހިންމު އޮޕަރޭޝަންތަކާއި ޞިއްޙީ މަޢުލޫމާތުތައް މިއާއެކު ގެންދަވާށެވެ. (ޑޮކްޓަރުންނަށް ފަސޭހައިން ބޭނުންކުރެވޭނެ ގޮތަށް މި ޚުލާޞާ ލިޔެވިފައިވަނީ އިނގިރޭސި ބަހުންނެވެ.)</p>
+      <div class="summary-box" id="summaryBox">${esc(summaryLines)}</div>
+      <div class="btn-row">
+        <button class="outline" id="copyBtn">ޚުލާޞާ ކޮޕީކުރައްވާ</button>
+        <button class="outline" id="printBtn">މި ޞަފްޙާ ޕްރިންޓްކުރައްވާ</button>
+      </div>
+      <p style="font-size:.86rem;color:var(--gray);margin:14px 0 0;">
+        ޖިންސީ ނުކުޅެދުންތެރިކަމަކީ (އެރެކްޓައިލް ޑިސްފަންކްޝަން) ޢާންމު އަދި ފަރުވާކުރެވޭ ކަމެކެވެ. އަދި އެހެން އެއްވެސް ޢަލާމާތެއް ނުފެނުނު ކަމުގައިވިޔަސް، މިއީ ހިތުގެ ނުވަތަ މެޓަބޮލިކް ބައްޔެއްގެ ކުރީގެ އިންޒާރަކަށް ވެދާނެއެވެ — އެހެންކަމުން ޑޮކްޓަރަށް ދައްކައި ބެލުމަކީ ހަމައެކަނި ޖިންސީ ޞިއްޙަތާ ގުޅޭ ކަމެއް ނޫނެވެ، މިއީ ޢާންމު ޞިއްޙަތު ރަނގަޅުކަން ދެނެގަތުމަށްވެސް ވަރަށް މުހިންމު ކަމެކެވެ.
+      </p>
+    </div>
+
+    <div class="restart-row"><button onclick="location.reload()">އަލުން ފައްޓަވާ</button></div>
+  `;
+  resultCard.innerHTML = resultHTML;
+
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(summaryLines).then(() => {
+      const b = document.getElementById('copyBtn');
+      const old = b.textContent; b.textContent = "ކޮޕީކުރެވިއްޖެ ✓";
+      setTimeout(()=>{ b.textContent = old; }, 1800);
+    }).catch(()=>{ alert("އޮޓޮމެޓިކުން ކޮޕީއެއް ނުކުރެވުނު — ލިޔުންކޮޅު ސިލެކްޓްކުރެއްވުމަށްފަހު އަމިއްލައަށް ކޮޕީކުރައްވާ."); });
+  });
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+}
+
+renderQuestion();
+</script>
+</body>
+</html>

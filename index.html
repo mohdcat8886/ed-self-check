@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Erectile Health Self-Check</title>
+<style>
+  :root{
+    --navy:#1a2f4a; --navy-dark:#102036; --teal:#1f8a8c; --teal-light:#e6f4f4;
+    --amber:#c9872f; --amber-light:#fdf0e0; --red:#b5423a; --red-light:#fbe8e6;
+    --green:#2e8b57; --green-light:#e6f4ea; --gray:#5a6672; --bg:#f6f8fa;
+    --border:#dfe5ea; --card:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:#1f2a37; line-height:1.55;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:28px 18px 60px;}
+  header.top{
+    background:linear-gradient(135deg,var(--navy),var(--navy-dark)); color:#fff;
+    padding:28px 22px; border-radius:14px; margin-bottom:22px;
+  }
+  header.top h1{margin:0 0 6px; font-size:1.5rem;}
+  header.top p{margin:0; opacity:.85; font-size:.92rem;}
+  .disclaimer{
+    background:#fff7e8; border:1px solid #f0d8a8; color:#7a5a16;
+    padding:12px 14px; border-radius:10px; font-size:.85rem; margin-bottom:22px;
+  }
+  .card{
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:22px; margin-bottom:18px; box-shadow:0 1px 3px rgba(16,32,54,.04);
+  }
+  .progress-track{height:6px; background:#e4e9ee; border-radius:4px; overflow:hidden; margin-bottom:16px;}
+  .progress-fill{height:100%; background:var(--teal); transition:width .3s ease;}
+  .section-label{font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--navy); font-weight:700; margin-bottom:2px;}
+  .step-label{font-size:.78rem; color:var(--gray); margin-bottom:14px;}
+  .q-text{font-size:1.05rem; font-weight:600; margin:0 0 4px; color:var(--navy);}
+  .q-sub{font-size:.85rem; color:var(--gray); margin:0 0 16px;}
+  .options{display:flex; flex-direction:column; gap:10px;}
+  .opt{
+    display:flex; align-items:center; gap:12px; border:1.5px solid var(--border);
+    border-radius:10px; padding:13px 14px; cursor:pointer; transition:.15s;
+    background:#fff; font-size:.95rem;
+  }
+  .opt:hover{border-color:var(--teal); background:var(--teal-light);}
+  .opt.selected{border-color:var(--teal); background:var(--teal-light); font-weight:600;}
+  .opt input{accent-color:var(--teal); width:17px; height:17px; flex-shrink:0;}
+  .num-row{display:flex; gap:14px; flex-wrap:wrap;}
+  .num-field{flex:1; min-width:140px;}
+  .num-field label{display:block; font-size:.82rem; color:var(--gray); margin-bottom:6px; font-weight:600;}
+  .num-field input{
+    width:100%; padding:12px 13px; border:1.5px solid var(--border); border-radius:9px;
+    font-size:1rem; font-family:inherit;
+  }
+  .num-field input:focus{outline:none; border-color:var(--teal);}
+  .bmi-preview{margin-top:14px; font-size:.88rem; color:var(--navy); font-weight:600;}
+  .nav-row{display:flex; justify-content:space-between; margin-top:22px; gap:10px;}
+  button{
+    font-family:inherit; font-size:.95rem; font-weight:600; border-radius:9px;
+    padding:12px 22px; cursor:pointer; border:none; transition:.15s;
+  }
+  button.primary{background:var(--teal); color:#fff;}
+  button.primary:hover{background:#176e70;}
+  button.primary:disabled{background:#b9c3cb; cursor:not-allowed;}
+  button.ghost{background:transparent; color:var(--gray); border:1.5px solid var(--border);}
+  button.ghost:hover{border-color:var(--gray);}
+  button.outline{background:#fff; color:var(--teal); border:1.5px solid var(--teal);}
+  button.outline:hover{background:var(--teal-light);}
+  .hidden{display:none !important;}
+
+  /* results */
+  .result-header{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:10px;}
+  .badge{display:inline-block; padding:4px 12px; border-radius:999px; font-size:.78rem; font-weight:700; letter-spacing:.02em;}
+  .badge.mild{background:var(--green-light); color:var(--green);}
+  .badge.moderate{background:var(--amber-light); color:var(--amber);}
+  .badge.severe{background:var(--red-light); color:var(--red);}
+  .badge.none{background:var(--teal-light); color:var(--teal);}
+  .quick-facts{display:flex; flex-wrap:wrap; gap:10px; margin:14px 0;}
+  .qf{background:#fafbfc; border:1px solid var(--border); border-radius:10px; padding:10px 14px; min-width:110px;}
+  .qf .qf-label{font-size:.7rem; color:var(--gray); text-transform:uppercase; letter-spacing:.03em;}
+  .qf .qf-value{font-size:1.1rem; font-weight:700; color:var(--navy);}
+  .score-box{display:flex; align-items:baseline; gap:8px; background:var(--teal-light); border-radius:10px; padding:14px 16px; margin:14px 0;}
+  .score-box .num{font-size:1.8rem; font-weight:800; color:var(--navy);}
+  .score-box .den{font-size:.95rem; color:var(--gray);}
+  .alert-box{border-radius:10px; padding:14px 16px; margin-bottom:14px; font-size:.9rem;}
+  .alert-box.urgent{background:var(--red-light); border:1.5px solid #e3a9a4; color:#7a2a24;}
+  .alert-box.info{background:var(--teal-light); border:1.5px solid #b7dede; color:#124f50;}
+  .alert-box.warn{background:var(--amber-light); border:1.5px solid #e7c583; color:#6e4c10;}
+  .alert-box h3{margin:0 0 6px; font-size:.95rem;}
+  .alert-box p{margin:0 0 6px;}
+  .alert-box p:last-child{margin-bottom:0;}
+  .path-list{list-style:none; margin:0; padding:0;}
+  .path-list li{display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--border);}
+  .path-list li:last-child{border-bottom:none;}
+  .path-num{flex-shrink:0; width:26px; height:26px; border-radius:50%; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; font-size:.8rem; font-weight:700;}
+  .path-title{font-weight:700; color:var(--navy); margin:0 0 2px; font-size:.95rem;}
+  .path-desc{font-size:.87rem; color:var(--gray); margin:0;}
+  h2.section{font-size:1.08rem; color:var(--navy); margin:0 0 4px;}
+  .section-sub{font-size:.85rem; color:var(--gray); margin:0 0 14px;}
+  .inv-cat{font-size:.78rem; font-weight:700; color:var(--teal); text-transform:uppercase; letter-spacing:.03em; margin:14px 0 8px;}
+  .inv-cat:first-child{margin-top:0;}
+  .inv-item{background:#fafbfc; border:1px solid var(--border); border-radius:8px; padding:10px 13px; font-size:.87rem; margin-bottom:8px;}
+  .inv-item .inv-name{font-weight:600; color:var(--navy); display:block; margin-bottom:2px;}
+  .inv-item .inv-why{color:var(--gray); font-size:.82rem;}
+  .flags-wrap{display:flex; flex-direction:column; gap:10px; margin-top:4px;}
+  .flag-card{background:#fafbfc; border:1px solid var(--border); border-left:4px solid var(--teal); border-radius:8px; padding:11px 14px;}
+  .flag-card .flag-title{font-weight:700; color:var(--navy); font-size:.9rem; margin:0 0 3px;}
+  .flag-card .flag-desc{font-size:.84rem; color:var(--gray); margin:0;}
+  .risk-box{border-radius:10px; padding:16px; margin:10px 0; border:1.5px solid;}
+  .risk-box.low{background:var(--green-light); border-color:#bfe0cc;}
+  .risk-box.intermediate{background:var(--amber-light); border-color:#e7c583;}
+  .risk-box.high{background:var(--red-light); border-color:#e3a9a4;}
+  .risk-box h3{margin:0 0 6px; font-size:.95rem;}
+  .risk-box p{margin:0; font-size:.88rem;}
+  .ladder{list-style:none; margin:0; padding:0; counter-reset:step;}
+  .ladder li{counter-increment:step; position:relative; padding:10px 0 10px 34px; border-bottom:1px solid var(--border); font-size:.88rem;}
+  .ladder li:last-child{border-bottom:none;}
+  .ladder li::before{content:counter(step); position:absolute; left:0; top:10px; width:22px; height:22px; border-radius:50%; background:var(--teal); color:#fff; font-size:.72rem; font-weight:700; display:flex; align-items:center; justify-content:center;}
+  .ladder strong{color:var(--navy);}
+  .twocol{display:grid; grid-template-columns:1fr; gap:14px;}
+  @media(min-width:620px){ .twocol{grid-template-columns:1fr 1fr;} }
+  .ok-list, .no-list{list-style:none; margin:0; padding:0; font-size:.87rem;}
+  .ok-list li, .no-list li{padding:7px 0 7px 24px; position:relative;}
+  .ok-list li::before{content:"✓"; position:absolute; left:0; color:var(--green); font-weight:800;}
+  .no-list li::before{content:"✕"; position:absolute; left:0; color:var(--red); font-weight:800;}
+  .subcard-title{font-weight:700; font-size:.92rem; margin:0 0 8px;}
+  .subcard-title.ok{color:var(--green);}
+  .subcard-title.no{color:var(--red);}
+  .summary-box{
+    background:#f7f9fa; border:1px dashed var(--border); border-radius:10px; padding:14px;
+    font-size:.82rem; color:#334; white-space:pre-wrap; max-height:260px; overflow-y:auto; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  .btn-row{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;}
+  footer.foot{text-align:center; font-size:.78rem; color:var(--gray); margin-top:26px;}
+  .restart-row{text-align:center; margin-top:18px;}
+  .restart-row button{background:transparent; color:var(--teal); text-decoration:underline; border:none; padding:8px;}
+  @media(max-width:480px){ header.top{padding:22px 16px;} .card{padding:16px;} }
+  @media print{
+    .disclaimer, .btn-row, .restart-row, header.top p{ }
+    button{display:none !important;}
+    body{background:#fff;}
+    .card{box-shadow:none; border:1px solid #ccc;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>Erectile Health Self-Check</h1>
+    <p>A detailed, confidential questionnaire (about 6–8 minutes) to help you understand your symptoms, know who to see first, what tests may help, and what you can safely do yourself before your appointment.</p>
+    <p style="margin-top:10px;"><a href="dhivehi.html" style="color:#fff; text-decoration:underline;">ދިވެހިބަހުން ބައްލަވާ (View in Dhivehi)</a></p>
+  </header>
+
+  <div class="disclaimer">
+    ⚠️ This tool does not diagnose any condition. It organizes your answers using a validated symptom score (IIEF‑5 / SHIM), a depression screen (PHQ‑2), and standard risk-factor questions so you can have a more focused conversation with a doctor. It is not a substitute for a clinical assessment, and it does not replace emergency care.
+  </div>
+
+  <div id="quizCard" class="card">
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:3%"></div></div>
+    <div class="section-label" id="sectionLabel">Section 1 of 7 — Core symptom score</div>
+    <div class="step-label" id="stepLabel">Question 1 of 28</div>
+    <p class="q-text" id="qText"></p>
+    <p class="q-sub" id="qSub"></p>
+    <div class="options" id="optsWrap"></div>
+    <div class="nav-row">
+      <button class="ghost" id="backBtn">Back</button>
+      <button class="primary" id="nextBtn" disabled>Next</button>
+    </div>
+  </div>
+
+  <div id="resultCard" class="hidden"></div>
+
+  <footer class="foot">For clinical/educational use. Built on IIEF‑5 (SHIM), PHQ‑2 screening, and standard ED work‑up principles (AUA / EAU / Princeton Consensus‑style cardiac risk stratification).</footer>
+</div>
+
+<script>
+const SECTIONS = [
+  "Core symptom score",
+  "Symptom pattern & history",
+  "Cardiovascular, metabolic & lifestyle",
+  "Hormonal symptoms",
+  "Medications, alcohol & substances",
+  "Structural & neurological history",
+  "Mood & relationship"
+];
+
+const questions = [
+  // ---- Section 0: IIEF-5 (SHIM) ----
+  { id:"iief1", section:0, text:"Over the past 6 months, how do you rate your confidence that you could get and keep an erection?",
+    opts:["Very low","Low","Moderate","High","Very high"], scores:[1,2,3,4,5] },
+  { id:"iief2", section:0, text:"When you had erections with sexual stimulation, how often were they firm enough for penetration?",
+    opts:["No sexual activity","Almost never/never","A few times","Sometimes (about half)","Most times","Almost always"], scores:[1,1,2,3,4,5] },
+  { id:"iief3", section:0, text:"During intercourse, how often were you able to maintain your erection after penetrating your partner?",
+    opts:["Did not attempt intercourse","Almost never/never","A few times","Sometimes (about half)","Most times","Almost always"], scores:[1,1,2,3,4,5] },
+  { id:"iief4", section:0, text:"During intercourse, how difficult was it to maintain your erection to completion?",
+    opts:["Did not attempt intercourse","Extremely difficult","Very difficult","Difficult","Slightly difficult","Not difficult"], scores:[1,1,2,3,4,5] },
+  { id:"iief5", section:0, text:"When you attempted intercourse, how often was it satisfactory for you?",
+    opts:["Did not attempt intercourse","Almost never/never","A few times","Sometimes (about half)","Most times","Almost always"], scores:[1,1,2,3,4,5] },
+
+  // ---- Section 1: Symptom pattern & history ----
+  { id:"duration", section:1, text:"How long have you been experiencing this difficulty?",
+    opts:["Less than 3 months","3–6 months","6–12 months","More than a year"] },
+  { id:"onset", section:1, text:"How did your difficulty begin?", sub:"This helps distinguish patterns more typical of psychological vs. physical causes.",
+    opts:["Gradually, over months to years","Suddenly, over days to weeks","I'm not sure"] },
+  { id:"morning", section:1, text:"Do you still get firm erections on waking or during the night?",
+    opts:["Yes, regularly","Occasionally","Rarely or never","Not sure / haven't noticed"] },
+  { id:"situational", section:1, text:"Does the difficulty happen in every situation, or only in some?",
+    sub:"For example: with a partner, alone, on waking.",
+    opts:["Happens in all situations","Only with a partner / only in certain situations","Varies, not sure"] },
+  { id:"curvature", section:1, text:"Do you notice any curve, bend, pain, or a firm lump in the penis during an erection?",
+    sub:"Screening for Peyronie's disease.",
+    opts:["None of this","A mild curve or some discomfort","A significant curve, pain, or a lump I can feel"] },
+  { id:"otherSexual", section:1, text:"Do you have any other difficulty with sex besides getting/keeping an erection?",
+    opts:["No other difficulty","Finishing too quickly (premature ejaculation)","Taking a very long time, or unable to climax","Reduced interest in sex (low libido)"] },
+  { id:"priorTx", section:1, text:"Have you already tried any treatment for this?",
+    opts:["No, not yet","Yes, a tablet (sildenafil/tadalafil/vardenafil) — with poor effect","Yes, a tablet — with partial effect","Yes, something else (injections, vacuum device, surgery)"] },
+
+  // ---- Section 2: Cardiovascular, metabolic & lifestyle ----
+  { id:"cvRisk", section:2, text:"Do you have any of the following?", sub:"Choose the one that applies most, or the most serious.",
+    opts:["None of these","One of: diabetes, high blood pressure, high cholesterol","Two or more of these","Known heart disease (e.g. previous heart attack, angina, stent)"] },
+  { id:"chestPain", section:2, text:"Do you get chest pain, breathlessness, or dizziness during physical exertion or sexual activity?",
+    sub:"This is an important safety question.",
+    opts:["No","Yes, mild/occasional","Yes, noticeable or concerning"] },
+  { id:"smoking", section:2, text:"What best describes your smoking / tobacco use?", sub:"Includes cigarettes, roll-ups, or smokeless tobacco.",
+    opts:["Never smoked","Former smoker — quit already","Current smoker — light (occasional, under 10/day)","Current smoker — regular (10 or more/day)"] },
+  { id:"bmi", section:2, type:"numeric2", text:"What is your height and weight?", sub:"Used only to estimate your Body Mass Index (BMI) — nothing is stored or sent anywhere." },
+  { id:"activity", section:2, text:"How much physical exercise do you usually get?",
+    opts:["Regular (3 or more times a week)","Occasional (1–2 times a week)","Rarely or never"] },
+  { id:"osa", section:2, text:"Do any of these apply to your sleep?", sub:"Loud snoring, daytime sleepiness, or anyone noticing pauses in your breathing while asleep.",
+    opts:["None of these","One of these","Two or more of these"] },
+
+  // ---- Section 3: Hormonal ----
+  { id:"hormonal", section:3, text:"Have you noticed reduced sex drive, breast tenderness/enlargement, reduced body/facial hair, low energy, or shrinking testicles?",
+    sub:"These can point towards a hormonal (testosterone) cause.",
+    opts:["No, none of these","One or two, mildly","Several of these, noticeably"] },
+
+  // ---- Section 4: Medications, alcohol & substances ----
+  { id:"meds", section:4, text:"Are you taking any of these regularly?",
+    opts:["No regular medications","Blood pressure medication","Antidepressant or anti-anxiety medication","Prostate medication (e.g. tamsulosin, finasteride)","More than one of the above"] },
+  { id:"nitrate", section:4, text:"Do you currently take any nitrate medicine for chest pain/angina?",
+    sub:"For example: GTN spray or tablet, isosorbide mononitrate/dinitrate. This question matters for your safety.",
+    opts:["No","Yes","Not sure"] },
+  { id:"alcohol", section:4, text:"How would you describe your alcohol use?",
+    opts:["Rarely or never","Occasionally (social)","Regularly, moderate amounts","Regularly, heavy amounts"] },
+  { id:"drugs", section:4, text:"Do you use any recreational drugs?",
+    opts:["No","Occasionally","Regularly"] },
+  { id:"selfMedHx", section:4, text:"Have you used, or considered buying, ED medication without a doctor's prescription?",
+    sub:"For example, from a pharmacy without review, online, or from a friend/family member.",
+    opts:["No, haven't considered it","I've considered it but haven't bought any","Yes, I've used ED medication without a prescription"] },
+
+  // ---- Section 5: Structural & neurological ----
+  { id:"pelvicNeuro", section:5, text:"Have you had any pelvic/prostate surgery or radiation, significant pelvic/spinal injury, or a neurological condition?",
+    sub:"E.g. diabetes-related nerve damage, stroke, Parkinson's, spinal cord injury.",
+    opts:["No","Yes, surgery or radiation to the pelvis/prostate","Yes, a nerve/neurological condition","Yes, significant pelvic or spinal injury"] },
+
+  // ---- Section 6: Mood & relationship ----
+  { id:"phq2a", section:6, text:"Over the past 2 weeks, how often have you had little interest or pleasure in doing things?",
+    opts:["Not at all","Several days","More than half the days","Nearly every day"], scores:[0,1,2,3] },
+  { id:"phq2b", section:6, text:"Over the past 2 weeks, how often have you felt down, depressed, or hopeless?",
+    opts:["Not at all","Several days","More than half the days","Nearly every day"], scores:[0,1,2,3] },
+  { id:"relationship", section:6, text:"How would you describe things with your partner right now, if you have one?",
+    opts:["Not currently in a relationship","Going well","Some tension or difficulty","Significant strain"] }
+];
+
+let current = 0;
+let answers = {};
+
+const qText = document.getElementById('qText');
+const qSub = document.getElementById('qSub');
+const optsWrap = document.getElementById('optsWrap');
+const stepLabel = document.getElementById('stepLabel');
+const sectionLabel = document.getElementById('sectionLabel');
+const progressFill = document.getElementById('progressFill');
+const backBtn = document.getElementById('backBtn');
+const nextBtn = document.getElementById('nextBtn');
+const quizCard = document.getElementById('quizCard');
+const resultCard = document.getElementById('resultCard');
+
+function bmiCategory(v){
+  if(v < 18.5) return "Underweight";
+  if(v < 25) return "Normal range";
+  if(v < 30) return "Overweight";
+  return "Obese";
+}
+
+function renderQuestion(){
+  const q = questions[current];
+  const sectionIdx = q.section;
+  const sectionTotal = SECTIONS.length;
+  stepLabel.textContent = `Question ${current+1} of ${questions.length}`;
+  sectionLabel.textContent = `Section ${sectionIdx+1} of ${sectionTotal} — ${SECTIONS[sectionIdx]}`;
+  progressFill.style.width = `${Math.round(((current+1)/questions.length)*100)}%`;
+  qText.textContent = q.text;
+  qSub.textContent = q.sub || "";
+  optsWrap.innerHTML = "";
+
+  if(q.type === "numeric2"){
+    const existing = answers[q.id] || {};
+    const div = document.createElement('div');
+    div.innerHTML = `
+      <div class="num-row">
+        <div class="num-field">
+          <label>Height (cm)</label>
+          <input type="number" id="heightInput" min="100" max="230" placeholder="e.g. 170" value="${existing.height||''}">
+        </div>
+        <div class="num-field">
+          <label>Weight (kg)</label>
+          <input type="number" id="weightInput" min="30" max="250" placeholder="e.g. 78" value="${existing.weight||''}">
+        </div>
+      </div>
+      <div class="bmi-preview" id="bmiPreview"></div>
+    `;
+    optsWrap.appendChild(div);
+    const hIn = document.getElementById('heightInput');
+    const wIn = document.getElementById('weightInput');
+    const bmiPreview = document.getElementById('bmiPreview');
+    function updateBmi(){
+      const h = parseFloat(hIn.value), w = parseFloat(wIn.value);
+      if(h>0 && w>0){
+        const val = w / Math.pow(h/100, 2);
+        const cat = bmiCategory(val);
+        answers[q.id] = { height:h, weight:w, value: Math.round(val*10)/10, category: cat };
+        bmiPreview.textContent = `Estimated BMI: ${Math.round(val*10)/10} (${cat})`;
+        nextBtn.disabled = false;
+      } else {
+        bmiPreview.textContent = "";
+        nextBtn.disabled = true;
+      }
+    }
+    hIn.addEventListener('input', updateBmi);
+    wIn.addEventListener('input', updateBmi);
+    if(existing.value) updateBmi();
+    backBtn.style.visibility = current === 0 ? 'hidden' : 'visible';
+    nextBtn.textContent = current === questions.length - 1 ? 'See my results' : 'Next';
+    nextBtn.disabled = !(answers[q.id] && answers[q.id].value);
+    return;
+  }
+
+  q.opts.forEach((opt, idx) => {
+    const div = document.createElement('label');
+    div.className = 'opt' + (answers[q.id] && answers[q.id].idx === idx ? ' selected' : '');
+    div.innerHTML = `<input type="radio" name="${q.id}" ${answers[q.id] && answers[q.id].idx===idx ? 'checked':''}/> <span>${opt}</span>`;
+    div.addEventListener('click', () => {
+      answers[q.id] = { idx, label: opt, score: q.scores ? q.scores[idx] : null };
+      renderQuestion();
+      nextBtn.disabled = false;
+    });
+    optsWrap.appendChild(div);
+  });
+  backBtn.style.visibility = current === 0 ? 'hidden' : 'visible';
+  nextBtn.textContent = current === questions.length - 1 ? 'See my results' : 'Next';
+  nextBtn.disabled = !answers[q.id];
+}
+
+backBtn.addEventListener('click', () => { if(current>0){ current--; renderQuestion(); } });
+nextBtn.addEventListener('click', () => {
+  if(current < questions.length - 1){ current++; renderQuestion(); }
+  else { showResults(); }
+});
+
+function esc(s){ return (s+"").replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+function showResults(){
+  quizCard.classList.add('hidden');
+  resultCard.classList.remove('hidden');
+
+  const iiefScore = ["iief1","iief2","iief3","iief4","iief5"].reduce((s,id)=> s + (answers[id].score||0), 0);
+  let sevLabel, sevBadge;
+  if(iiefScore >= 22){ sevLabel="No clinically significant difficulty"; sevBadge="none"; }
+  else if(iiefScore >= 17){ sevLabel="Mild erectile dysfunction"; sevBadge="mild"; }
+  else if(iiefScore >= 12){ sevLabel="Mild-to-moderate erectile dysfunction"; sevBadge="moderate"; }
+  else if(iiefScore >= 8){ sevLabel="Moderate erectile dysfunction"; sevBadge="moderate"; }
+  else { sevLabel="Severe erectile dysfunction"; sevBadge="severe"; }
+
+  const phq2 = answers.phq2a.score + answers.phq2b.score;
+  const bmi = answers.bmi;
+  const cvRisk = answers.cvRisk.idx;
+  const chestPain = answers.chestPain.idx;
+  const smoking = answers.smoking.idx;
+  const activity = answers.activity.idx;
+  const osa = answers.osa.idx;
+  const hormonal = answers.hormonal.idx;
+  const meds = answers.meds.idx;
+  const nitrate = answers.nitrate.idx;
+  const alcohol = answers.alcohol.idx;
+  const drugs = answers.drugs.idx;
+  const selfMedHx = answers.selfMedHx.idx;
+  const pelvicNeuro = answers.pelvicNeuro.idx;
+  const curvature = answers.curvature.idx;
+  const otherSexual = answers.otherSexual.idx;
+  const priorTx = answers.priorTx.idx;
+  const relationship = answers.relationship.idx;
+  const sudden = answers.onset.idx === 1;
+  const morningPreserved = answers.morning.idx === 0;
+  const situational = answers.situational.idx === 1;
+
+  const nitrateDanger = nitrate === 1;
+  const chestPainUrgent = chestPain === 2 || (cvRisk === 3 && chestPain >= 1);
+  const likelyPsychogenic = sudden && morningPreserved && situational;
+  const likelyVasculoMetabolic = cvRisk >= 1 && !likelyPsychogenic;
+  const likelyHormonal = hormonal >= 1;
+  const likelyNeuroStructural = pelvicNeuro >= 1;
+  const likelyDrugRelated = meds >= 1 || alcohol >= 2 || drugs >= 1;
+  const moodFlag = phq2 >= 3 || relationship >= 2;
+  const osaFlag = osa >= 1;
+  const obesityFlag = bmi && bmi.value >= 30;
+  const curvatureFlag = curvature >= 1;
+  const otherSexualFlag = otherSexual >= 1;
+
+  // Cardiac risk stratification (Princeton-Consensus style, simplified & educational)
+  let cardiacCategory, cardiacTitle, cardiacText;
+  if(nitrateDanger || chestPainUrgent){
+    cardiacCategory = "high";
+    cardiacTitle = "High — see a doctor before any ED treatment or exertion";
+    cardiacText = "Based on your answers, sexual activity and ED medication both carry meaningful risk until you've been assessed. Arrange prompt medical review — the same week if possible, sooner if chest pain is new, worsening, or occurring at rest.";
+  } else if(cvRisk >= 2 || (cvRisk>=1 && chestPain>=1) || (smoking>=2 && cvRisk>=1)){
+    cardiacCategory = "intermediate";
+    cardiacText = "Your answers suggest intermediate cardiovascular risk. Current guidance recommends a cardiac risk assessment (blood pressure, cholesterol, blood sugar, and an ECG if indicated) before or alongside starting ED treatment.";
+    cardiacTitle = "Intermediate — arrange a cardiac risk review soon";
+  } else {
+    cardiacCategory = "low";
+    cardiacTitle = "Low — routine review still worthwhile";
+    cardiacText = "No major warning signs from your answers. Even so, erectile dysfunction and heart disease share the same blood vessels and risk factors — ED can appear years before other signs of heart disease, so mention it to your doctor as part of routine cardiovascular care.";
+  }
+
+  const flags = [];
+  if(likelyHormonal) flags.push({t:"Possible hormonal (testosterone) contribution", d:"Reduced libido, low energy, or physical changes you reported can occur with low testosterone and are worth checking with a blood test."});
+  if(likelyVasculoMetabolic) flags.push({t:"Cardiovascular / metabolic risk factors", d:"Diabetes, high blood pressure, high cholesterol, or known heart disease all affect blood flow to the penis and are the most common physical cause of ED."});
+  if(likelyNeuroStructural) flags.push({t:"Structural or neurological history", d:"Pelvic/prostate surgery or radiation, significant injury, or a neurological condition can directly affect the nerves or blood vessels involved in erections."});
+  if(curvatureFlag) flags.push({t:"Possible Peyronie's disease (penile curvature)", d:"A new curve, pain, or lump during erection should be examined directly by a urologist — it can both cause and worsen ED."});
+  if(otherSexualFlag) flags.push({t:"An overlapping sexual difficulty", d:"Premature ejaculation, delayed climax, or low libido often occur alongside ED and may need their own specific discussion with your doctor."});
+  if(osaFlag) flags.push({t:"Possible sleep-disordered breathing", d:"Snoring, daytime sleepiness, or witnessed breathing pauses can indicate sleep apnea, an independent and often under-recognized cause of ED."});
+  if(obesityFlag) flags.push({t:"Body weight in the obese range", d:`Your estimated BMI is ${bmi.value} (${bmi.category}). Excess weight contributes to ED through hormonal and vascular pathways, and weight loss often improves symptoms.`});
+  if(smoking >= 2) flags.push({t:"Current tobacco/smoking use", d:"Smoking directly damages the blood vessels that supply the penis — see the dedicated section below."});
+  if(likelyDrugRelated) flags.push({t:"Medications, alcohol, or substance use to review", d:"Certain blood pressure medicines, antidepressants, prostate drugs, heavy alcohol use, and recreational drugs can all contribute to ED."});
+  if(moodFlag) flags.push({t:"Mood, stress, or relationship factors", d:"Your answers suggest stress, low mood, or relationship strain may be playing a role — this is common and treatable alongside any physical cause."});
+  if(likelyPsychogenic) flags.push({t:"Pattern suggestive of a situational/psychological contribution", d:"Erections preserved on waking but difficult in certain situations, especially with a sudden onset, often point towards anxiety or situational factors rather than a purely physical cause."});
+
+  // Pathway
+  let pathway = [];
+  if(cardiacCategory === "high"){
+    pathway.push({title:"See a doctor promptly — cardiovascular assessment first", desc:"Because of the chest pain / exertional symptoms (and/or nitrate use) you reported, this needs medical assessment before any ED treatment, including over-the-counter or online medication."});
+  }
+  pathway.push({title:"Start with your family physician / general practitioner", desc:"For almost everyone, this is the most efficient first step: a full history, physical exam, baseline blood tests, and a decision on first-line treatment or specialist referral."});
+  if(cardiacCategory !== "high"){
+    pathway.push({title:"Cardiac / vascular risk check", desc:"Ask specifically for a cardiovascular risk review as part of this visit — blood pressure, cholesterol, blood sugar, and weight — since ED is a recognised early marker of vascular disease."});
+  }
+  if(likelyHormonal) pathway.push({title:"Possible referral: Endocrinologist", desc:"If morning testosterone (checked twice) or other hormone tests are abnormal, your doctor may refer you for specialist hormonal assessment and management."});
+  if(likelyNeuroStructural || curvatureFlag || (otherSexualFlag && otherSexual!==3)) pathway.push({title:"Possible referral: Urologist", desc:"For structural history, penile curvature, or an overlapping sexual problem, a urologist can examine you directly and discuss specific treatments (vacuum devices, injections, surgery if needed)."});
+  if(osaFlag) pathway.push({title:"Consider a sleep assessment", desc:"If sleep apnea is suspected, your doctor may refer you for a sleep study — treating sleep apnea can itself improve erectile function."});
+  if(likelyPsychogenic || moodFlag) pathway.push({title:"Possible referral: Psychologist / Psychiatrist / Sex therapist", desc:"For situational patterns, low mood, anxiety, or relationship strain, counselling or sex therapy — alone or alongside medication — is often very effective."});
+  if(likelyDrugRelated) pathway.push({title:"Medication / alcohol / substance review", desc:"Bring a full list of what you take. Never stop a prescribed medicine yourself — your doctor can advise on alternatives if a medication is contributing."});
+  if(pathway.length === 1) pathway.push({title:"General work-up", desc:"No single strong pattern stood out — a general physician can still run baseline tests and guide you from there, as ED often has more than one contributing cause."});
+
+  // Investigations
+  const bloodTests = [
+    {n:"Fasting blood glucose and/or HbA1c", w:"Screens for diabetes, the single most common medical cause of ED."},
+    {n:"Fasting lipid profile", w:"Cholesterol affects the same small blood vessels involved in erections."},
+    {n:"Morning total testosterone (×2 occasions)", w:"Repeated because levels vary through the day; guides whether hormonal treatment is relevant."}
+  ];
+  if(likelyHormonal) bloodTests.push({n:"LH, prolactin, thyroid function (TSH)", w:"Ordered if testosterone is low or symptoms suggest a broader hormonal cause."});
+  const bedside = [
+    {n:"Blood pressure measurement", w:"Both a cardiovascular risk marker and relevant to medication safety."},
+    {n:"Weight, height, waist circumference", w:"Used to calculate BMI and assess metabolic risk."},
+    {n:"Genital and general physical examination", w:"Checks for penile curvature/plaques, testicular size, and signs of hormonal or vascular disease."}
+  ];
+  const specialist = [];
+  if(cardiacCategory !== "low") specialist.push({n:"ECG ± cardiology referral", w:"To clarify cardiovascular risk and the safety of resuming sexual activity or starting treatment."});
+  if(likelyNeuroStructural || curvatureFlag) specialist.push({n:"Penile Doppler ultrasound", w:"Assesses blood flow into and within the penis; useful when a vascular or structural cause is suspected."});
+  if(osaFlag) specialist.push({n:"Sleep study (polysomnography)", w:"Confirms or excludes obstructive sleep apnea if suspected."});
+  specialist.push({n:"IIEF‑5 / SHIM tracking", w:"Repeating this validated score over time helps your doctor judge whether treatment is working."});
+
+  function invBlock(title, items){
+    return `<div class="inv-cat">${title}</div>` + items.map(i=>`<div class="inv-item"><span class="inv-name">${i.n}</span><span class="inv-why">${i.w}</span></div>`).join("");
+  }
+
+  // Build summary text for copy/print
+  const summaryLines = [
+    "ERECTILE HEALTH SELF-CHECK — SUMMARY FOR YOUR DOCTOR",
+    "------------------------------------------------------",
+    `IIEF-5 (SHIM) score: ${iiefScore}/25 — ${sevLabel}`,
+    `PHQ-2 mood screen: ${phq2}/6 ${phq2>=3 ? "(positive — discuss mood)" : "(negative)"}`,
+    bmi ? `BMI: ${bmi.value} (${bmi.category}) — height ${bmi.height}cm, weight ${bmi.weight}kg` : "",
+    `Duration of symptoms: ${answers.duration.label}`,
+    `Onset: ${answers.onset.label}; Morning erections: ${answers.morning.label}; Pattern: ${answers.situational.label}`,
+    `Penile curvature/pain: ${answers.curvature.label}`,
+    `Other sexual difficulty: ${answers.otherSexual.label}`,
+    `Prior treatment tried: ${answers.priorTx.label}`,
+    `Cardiovascular risk factors: ${answers.cvRisk.label}`,
+    `Chest pain/exertional symptoms: ${answers.chestPain.label}`,
+    `Smoking: ${answers.smoking.label}`,
+    `Physical activity: ${answers.activity.label}`,
+    `Sleep/OSA screen: ${answers.osa.label}`,
+    `Hormonal symptoms: ${answers.hormonal.label}`,
+    `Regular medications: ${answers.meds.label}`,
+    `Nitrate use: ${answers.nitrate.label}`,
+    `Alcohol: ${answers.alcohol.label}`,
+    `Recreational drugs: ${answers.drugs.label}`,
+    `Self-medication history: ${answers.selfMedHx.label}`,
+    `Pelvic/neurological history: ${answers.pelvicNeuro.label}`,
+    `Relationship status: ${answers.relationship.label}`,
+    `Cardiac risk category (self-check estimate): ${cardiacCategory.toUpperCase()}`,
+  ].filter(Boolean).join("\n");
+
+  const resultHTML = `
+    <div class="card">
+      <div class="result-header"><span class="badge ${sevBadge}">${sevLabel}</span></div>
+      <div class="quick-facts">
+        <div class="qf"><div class="qf-label">IIEF-5 score</div><div class="qf-value">${iiefScore}/25</div></div>
+        <div class="qf"><div class="qf-label">Mood screen (PHQ-2)</div><div class="qf-value">${phq2}/6</div></div>
+        ${bmi ? `<div class="qf"><div class="qf-label">BMI</div><div class="qf-value">${bmi.value} · ${bmi.category}</div></div>` : ``}
+        <div class="qf"><div class="qf-label">Cardiac risk (est.)</div><div class="qf-value" style="text-transform:capitalize">${cardiacCategory}</div></div>
+      </div>
+      ${nitrateDanger ? `
+        <div class="alert-box urgent">
+          <h3>⚠ Do not take ED medication — talk to your doctor first</h3>
+          <p>You reported taking a nitrate medicine for chest pain/angina. Combining nitrates with ED tablets (sildenafil, tadalafil, vardenafil, avanafil) can cause a dangerous, potentially life-threatening drop in blood pressure. Do not take any ED medication, prescribed or otherwise, without discussing this with your doctor first.</p>
+        </div>` : ``}
+      ${chestPainUrgent ? `
+        <div class="alert-box urgent">
+          <h3>⚠ Please see a doctor soon</h3>
+          <p>You reported chest pain, breathlessness, or dizziness with exertion. This should be checked before resuming significant physical or sexual exertion, and before starting any ED treatment.</p>
+        </div>` : ``}
+    </div>
+
+    <div class="card">
+      <h2 class="section">Heart health check — a key part of ED assessment</h2>
+      <p class="section-sub">Erectile dysfunction and cardiovascular disease share the same blood vessels, so a heart/vascular risk check is recommended for almost everyone with ED, not only those with cardiac symptoms.</p>
+      <div class="risk-box ${cardiacCategory}">
+        <h3>${cardiacTitle}</h3>
+        <p>${cardiacText}</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section">Before your appointment — what you can do on your own, starting today</h2>
+      <p class="section-sub">None of these replace a medical review, but all are safe to begin yourself right away while you arrange your visit.</p>
+      <ul class="ok-list" style="font-size:.9rem;">
+        <li>${smoking>=2 ? "Set a quit date for smoking/tobacco this week" : smoking===1 ? "Stay smoke-free — you've already done the hardest part" : "Keep avoiding tobacco — it's one of the strongest modifiable risk factors"}</li>
+        <li>Start or build towards ~30–40 minutes of brisk walking or similar exercise, most days of the week</li>
+        <li>Begin daily pelvic floor (Kegel) exercises — details below; benefits usually take 6–12 weeks</li>
+        <li>Cut back on alcohol, especially heavy or regular drinking, and avoid recreational drug use</li>
+        <li>Improve sleep habits, and note down any snoring or witnessed breathing pauses to mention to your doctor</li>
+        <li>Write down when the difficulty started, whether it's constant or situational, and anything that seems to trigger or ease it</li>
+        <li>List all current medications, supplements, and doses to bring with you</li>
+        <li>If comfortable, talk openly with your partner — relationship context genuinely helps your doctor, and reduces performance pressure</li>
+        <li>Re-score yourself with this questionnaire in 4–6 weeks to see if anything has changed before or after seeing a doctor</li>
+        <li><strong>Do not</strong> start any ED medication (prescribed elsewhere, online, or borrowed) without medical review first — see the safety section below</li>
+      </ul>
+    </div>
+
+    ${flags.length ? `
+    <div class="card">
+      <h2 class="section">Factors identified from your answers</h2>
+      <p class="section-sub">These are patterns worth discussing with your doctor — not a diagnosis.</p>
+      <div class="flags-wrap">
+        ${flags.map(f=>`<div class="flag-card"><p class="flag-title">${f.t}</p><p class="flag-desc">${f.d}</p></div>`).join("")}
+      </div>
+    </div>` : ``}
+
+    <div class="card">
+      <h2 class="section">Suggested next steps — who to see, in order</h2>
+      <ul class="path-list">
+        ${pathway.map((p,i)=>`<li><div class="path-num">${i+1}</div><div><p class="path-title">${p.title}</p><p class="path-desc">${p.desc}</p></div></li>`).join("")}
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 class="section">Investigations commonly discussed at your first visit</h2>
+      <p class="section-sub">Your doctor will decide which of these actually apply to you.</p>
+      ${invBlock("Blood tests", bloodTests)}
+      ${invBlock("Physical / bedside checks", bedside)}
+      ${invBlock("Specialist tests (if indicated)", specialist)}
+    </div>
+
+    <div class="card">
+      <h2 class="section">Lifestyle focus: Smoking &amp; tobacco</h2>
+      ${smoking >= 2 ? `
+        <div class="alert-box warn">
+          <h3>This is one of the most important changes you can make</h3>
+          <p>Smoking damages the small blood vessels that supply the penis and is one of the strongest modifiable risk factors for ED. Stopping — at any age, and even after years of smoking — measurably improves erectile blood flow over weeks to months, on top of its benefits for your heart, lungs, and cancer risk.</p>
+          <p>Ask your doctor about stop-smoking support (counselling, nicotine replacement, or medication) — combined approaches roughly double quit success compared with willpower alone. Set a quit date, remove tobacco from your home/workplace, and tell your clinician at your next visit so they can help you plan it.</p>
+        </div>` : smoking === 1 ? `
+        <div class="alert-box info"><p><strong>Well done for quitting.</strong> Your erectile blood vessels continue to recover the longer you stay smoke-free — staying quit is one of the best things you can do for this and your overall health.</p></div>`
+        : `<div class="alert-box info"><p>You don't currently smoke — keep it that way. Smoking is one of the strongest modifiable risk factors for ED, acting directly on the small blood vessels involved in erections.</p></div>`}
+    </div>
+
+    <div class="card">
+      <h2 class="section">Lifestyle focus: Exercise &amp; pelvic floor training</h2>
+      <p><strong>Aerobic exercise:</strong> Regular moderate-to-vigorous aerobic activity (e.g. brisk walking, cycling, swimming) for about 40 minutes, 4 times a week, has been shown in clinical studies to improve erectile function, particularly in men who are overweight or sedentary — the improvement can be comparable to that seen with medication in some studies. ${activity>=1 ? "Your answers suggest there's room to build this up — start gradually and build towards this target." : "You're already active — keep this up, it is genuinely protective."}</p>
+      <p><strong>Pelvic floor (Kegel) exercises:</strong> These strengthen the muscles that support erectile rigidity and have been shown in trials to help some men with ED, especially where blood can escape the erectile tissue too easily (so-called venous leak).</p>
+      <ul class="ok-list">
+        <li>Identify the muscles: tighten as if stopping urine mid-stream, or stopping yourself passing wind.</li>
+        <li>Contract and hold for 5–10 seconds, then relax for the same duration.</li>
+        <li>Repeat 10 times, three times a day.</li>
+        <li>Improvement typically takes 6–12 weeks of consistent practice.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 class="section">Self-medication: what you can try yourself, and when you must see a doctor first</h2>
+      <p class="section-sub">${selfMedHx>=1 ? "Based on your answer, this section is especially relevant to you." : "Useful to know before your appointment."}</p>
+      <div class="twocol">
+        <div>
+          <p class="subcard-title ok">Reasonable to try yourself, for a short while</p>
+          <ul class="ok-list">
+            <li>Stopping smoking and reducing heavy alcohol use</li>
+            <li>Building regular aerobic exercise and pelvic floor training</li>
+            <li>Improving sleep habits; getting snoring/sleep apnea checked</li>
+            <li>Reducing stress; open conversation with your partner</li>
+            <li>Reviewing (not stopping) medications with your doctor at your next visit</li>
+          </ul>
+        </div>
+        <div>
+          <p class="subcard-title no">Do NOT self-medicate — see a doctor first if any apply</p>
+          <ul class="no-list">
+            <li>You take any nitrate medicine (angina spray/tablets) — ${nitrateDanger ? "<strong>this applies to you</strong>" : "dangerous, sometimes fatal, interaction"}</li>
+            <li>You have chest pain, breathlessness, or dizziness on exertion</li>
+            <li>Recent heart attack, stroke, or uncontrolled arrhythmia</li>
+            <li>Uncontrolled high or low blood pressure</li>
+            <li>You take an alpha-blocker (common prostate medication) — needs dose-timing advice</li>
+            <li>History of priapism, sickle cell disease, or certain eye/blood conditions</li>
+            <li>Sudden, severe, or rapidly worsening symptoms, or new neurological symptoms</li>
+            <li>Buying from an unverified online source — counterfeit medication is a real risk</li>
+          </ul>
+        </div>
+      </div>
+      ${selfMedHx>=1 ? `<div class="alert-box warn" style="margin-top:14px;"><p>Please mention to your doctor that you have ${selfMedHx===2 ? "already used" : "considered using"} ED medication without a prescription, so they can check it's safe for you and discuss the right option going forward.</p></div>` : ``}
+    </div>
+
+    <div class="card">
+      <h2 class="section">Understanding treatment options (for discussion with your doctor)</h2>
+      <p class="section-sub">This is general education, not a recommendation for you specifically — your doctor will tailor this to your situation.</p>
+      <ul class="ladder">
+        <li><strong>Lifestyle measures</strong> — smoking cessation, exercise, weight loss, reduced alcohol, sleep apnea treatment, and addressing mood/relationship factors. Often used alongside other treatments, not instead of seeing a doctor.</li>
+        <li><strong>First-line: oral PDE5 inhibitors</strong> — tablets such as sildenafil, tadalafil, or vardenafil. Effective and generally safe when prescribed appropriately, but unsafe with nitrates and some other conditions, which is why a doctor's review matters.</li>
+        <li><strong>Other options if tablets aren't suitable or effective</strong> — vacuum erection devices, injection therapy, or intraurethral alprostadil; low-intensity shockwave therapy is an emerging option some specialists offer, with growing but still developing evidence.</li>
+        <li><strong>Surgical option</strong> — a penile implant (prosthesis), usually considered after other options have been tried.</li>
+        <li><strong>Testosterone therapy</strong> — only if blood tests confirm a genuine deficiency; not used as a first treatment for ED alone.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 class="section">Bring this to your appointment</h2>
+      <p class="section-sub">Copy or print this summary, along with a list of your current medications and any relevant past surgical/medical history.</p>
+      <div class="summary-box" id="summaryBox">${esc(summaryLines)}</div>
+      <div class="btn-row">
+        <button class="outline" id="copyBtn">Copy summary</button>
+        <button class="outline" id="printBtn">Print this page</button>
+      </div>
+      <p style="font-size:.82rem;color:var(--gray);margin:14px 0 0;">
+        Erectile dysfunction is common and treatable, and can be an early signal of cardiovascular or metabolic disease even when no other symptoms are present — seeking assessment is a useful health check, not just a sexual-health matter.
+      </p>
+    </div>
+
+    <div class="restart-row"><button onclick="location.reload()">Start over</button></div>
+  `;
+  resultCard.innerHTML = resultHTML;
+
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText(summaryLines).then(() => {
+      const b = document.getElementById('copyBtn');
+      const old = b.textContent; b.textContent = "Copied ✓";
+      setTimeout(()=>{ b.textContent = old; }, 1800);
+    }).catch(()=>{ alert("Could not copy automatically — please select and copy the text manually."); });
+  });
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
