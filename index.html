@@ -281,8 +281,8 @@ function renderQuestion(){
   const q = questions[current];
   const sectionIdx = q.section;
   const sectionTotal = SECTIONS.length;
-  stepLabel.textContent = `ސުވާލު ${current+1} ގެ ${questions.length}`;
-  sectionLabel.textContent = `ބައި ${sectionIdx+1} ގެ ${sectionTotal} — ${SECTIONS[sectionIdx]}`;
+  stepLabel.textContent = `${questions.length} ސުވާލުގެ ${current+1} ވަނަ ސުވާލު`;
+  sectionLabel.textContent = `${sectionTotal} ބައިގެ ${sectionIdx+1} ވަނަ ބައި — ${SECTIONS[sectionIdx]}`;
   progressFill.style.width = `${Math.round(((current+1)/questions.length)*100)}%`;
   qText.textContent = q.text;
   qSub.textContent = q.sub || "";
